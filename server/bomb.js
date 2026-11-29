@@ -1,4 +1,4 @@
-import { BOMB_FUSE_TIME } from "./config.js";
+import { BOMB_FUSE_TIME, GRAVITY } from "./config.js";
 
 /** @import { Vec3, Block } from "./types.js" */
 /** @import { Chunk } from "./chunk.js" */
@@ -27,7 +27,7 @@ export class Bomb {
             this.pos.y += this.velocity.y * delta_time;
             this.pos.z += this.velocity.z * delta_time;
 
-            this.velocity.y += 0;
+            this.velocity.y -= GRAVITY * delta_time;
         }
     }
 }
