@@ -1,10 +1,11 @@
+import { BOMB_FUSE_TIME } from "./config.js";
 
 /** @import { Vec3, Block } from "./types.js" */
 /** @import { Chunk } from "./chunk.js" */
 
 
 export class Bomb {
-    constructor(x, y, z, time) {
+    constructor(x, y, z, frame) {
         this.pos = {
             x: x,
             y: y,
@@ -15,11 +16,19 @@ export class Bomb {
             y: 1,
             z: 0
         };
-        this.t = time;
+        this.t = frame;
     }
 
-    update() {
-        //
+    update(frame, delta_time) {
+        if (frame >= this.t + BOMB_FUSE_TIME) {
+            //
+        } else {
+            this.pos.x += this.velocity.x * delta_time;
+            this.pos.y += this.velocity.y * delta_time;
+            this.pos.z += this.velocity.z * delta_time;
+
+            this.velocity.y += 0;
+        }
     }
 }
 
