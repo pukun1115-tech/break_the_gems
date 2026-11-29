@@ -1,4 +1,4 @@
-import { Chunk, create_initial_chunks, explode_bomb } from "./chunk.js";
+import { Chunk, create_initial_chunks } from "./chunk.js";
 import { send_text_frame } from "./connection/socket.js";
 import {
     SERVER_FPS,
@@ -29,6 +29,7 @@ import {
 import { check_player_chunk_collision, is_on_ground } from "./collision.js";
 import { deg2rad } from "./rotation.js";
 import { find_target, break_block, place_block } from "./break_place_block.js";
+import { explode_bomb } from "./bomb.js";
 
 /** @import { WebSocket, Vec3, Block, ID, Player, PlayerInput, PlayerState } from "./types.js" */
 
