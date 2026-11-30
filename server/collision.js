@@ -9,8 +9,36 @@ import {
     PLAYER_HIT_Z
 } from "./config.js";
 
-/** @import { ID, Player } from "./types.js" */
+/** @import { ID, Player, Vec3 } from "./types.js" */
 /** @import { Chunk } from "./chunk.js" */
+
+/**
+ * @param {{ pos: Vec3, scale: Vec3 }} s
+ * @param {{ pos: Vec3, scale: Vec3 }} t
+ * @returns {boolean}
+ */
+export function check_AABB_collision(s, t) {
+    const s_max = {
+        x: s.pos.x + s.scale.x,
+        y: s.pos.y + s.scale.y,
+        
+    };
+    const s_min = {
+        //
+    };
+    const t_max = {
+        //
+    };
+    const t_min = {
+        :/
+    };
+        
+    const hx
+    const hy
+    const hz
+
+    return (hx && hy && hz);
+}
 
 /**
  * @param {Map<string, Chunk>} chunks
