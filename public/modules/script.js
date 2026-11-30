@@ -147,13 +147,16 @@ socket.addEventListener("message", (event) => {
         case "update_map": {
             chunks.get(data.chunk_key).map[data.pos.x][data.pos.y][data.pos.z] = data.block;
             chunks.get(data.chunk_key).generate_mesh();
+            console.log("update_map");
             break;
         }
 
         case "change_map": {
             for (const d of data.c) {
                 chunks.get(d.key).map[d.pos.x][d.pos.y][d.pos.z] = d.block;
-                chunks.get(d.key).generate_mesh();
+            }
+            for (const c of chunks) {
+                c.generate_mesh();
             }
             break;
         }
