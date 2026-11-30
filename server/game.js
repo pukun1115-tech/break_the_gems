@@ -670,12 +670,7 @@ export class Game {
                     const result = place_block(Game.chunks, Game.players, player, 7);
                     if (result !== null) {
                         state.bomb_time = Game.frame;
-                        Game.broadcast(JSON.stringify({
-                            type: "update_map",
-                            chunk_key: result.chunk_key,
-                            pos: result.pos,
-                            block: result.block
-                        }));
+                        changed_blocks.push({ key: result.chunk_key, pos: result.pos, block: result.block });
                     }
                 }
             }
