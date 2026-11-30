@@ -21,21 +21,23 @@ export function check_AABB_collision(s, t) {
     const s_max = {
         x: s.pos.x + s.scale.x,
         y: s.pos.y + s.scale.y,
-        
+        z: s.pos.z + s.scale.z
     };
     const s_min = {
-        //
+        x: s.pos.x,
+        y: s.pos.y,
+        z: s.pos.z
     };
     const t_max = {
         //
     };
     const t_min = {
-        :/
+        //
     };
-        
-    const hx
-    const hy
-    const hz
+
+    const hx = null;
+    const hy = null;
+    const hz = null;
 
     return (hx && hy && hz);
 }
