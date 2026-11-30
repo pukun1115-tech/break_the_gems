@@ -1,4 +1,4 @@
-import { BOMB_FUSE_TIME, GRAVITY } from "./config.js";
+import { BOMB_DISTANCE, BOMB_FUSE_TIME, GRAVITY, CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z } from "./config.js";
 import { get_chunk_key, parse_chunk_key } from "./chunk.js";
 
 /** @import { Vec3, Block } from "./types.js" */
