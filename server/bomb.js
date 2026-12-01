@@ -1,17 +1,15 @@
 import { BOMB_DISTANCE, BOMB_FUSE_TIME, GRAVITY, CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z } from "./config.js";
 import { get_chunk_key, parse_chunk_key } from "./chunk.js";
+import { check_AABB_collision } fron "./collision.js";
 
 /** @import { Vec3, Block } from "./types.js" */
 /** @import { Chunk } from "./chunk.js" */
 
 
 export class Bomb {
-    constructor(x, y, z, frame) {
-        this.pos = {
-            x: x,
-            y: y,
-            z: z
-        };
+    constructor(pos, frame) {
+        pos = structuredClone(pos);
+        this.pos = pos;
         this.velocity = {
             x: 0,
             y: 1,
@@ -45,14 +43,14 @@ export function explode_bomb(chunks, chunk_key, bomb_pos, changed_blocks) {
     const wy = bomb_pos.y;
     const wz = bomb_pos.z + lcz * CHUNK_SIZE_Z;
 
-    for (let x = wx - BOMB_DISTANCE; x <= wx + BOMB_DISTANCE; x++) {
+    for (let x = Math.floor(wx - BOMB_DISTANCE); x <= Math.ceil(wx + BOMB_DISTANCE); x++) {
         const dx = x - wx;
-        for (let y = wy - BOMB_DISTANCE; y <= wy + BOMB_DISTANCE; y++) {
+        for (let y = Math.floor(wy - BOMB_DISTANCE); y <= Math.ceil(wy + BOMB_DISTANCE); y++) {
             const dy = y - wy;
             if (y < 0 || y >= CHUNK_SIZE_Y) {
                 continue;
             }
-            for (let z = wz - BOMB_DISTANCE; z <= wz + BOMB_DISTANCE; z++) {
+            for (let z = Math.floor(wz - BOMB_DISTANCE); z <= Math.ceil(wz + BOMB_DISTANCE); z++) {
                 const dz = z - wz;
                 
                 const dist = dx * dx + dy * dy + dz * dz;
