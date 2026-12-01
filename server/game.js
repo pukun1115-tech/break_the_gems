@@ -1,4 +1,5 @@
 import { Chunk, create_initial_chunks } from "./chunk.js";
+import { Bomb } from "./bomb.js";
 import { send_text_frame } from "./connection/socket.js";
 import {
     SERVER_FPS,
@@ -74,7 +75,7 @@ export class Game {
         blue: 8
     };
 
-    /** @type {Set<{ pos: Vec3, velocity: Vec3, time: number }>} */
+    /** @type {Set<Bomb>} */
     static bombs = new Set();
 
     static init_chunks() {
@@ -513,6 +514,12 @@ export class Game {
                     t: (RESPAWN_COOLDOWN - (Game.frame - Game.the_dead.get(id))) / SERVER_FPS
                 }));
             }
+        }
+    }
+
+    static update_bombs() {
+        for (const bomb of Game.bombs) {
+            //
         }
     }
 
