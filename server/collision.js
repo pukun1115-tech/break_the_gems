@@ -158,3 +158,43 @@ export function check_point_player_collision(px, py, pz, players, team) {
     }
     return null;
 }
+
+/**
+ * @param {Map<string, Chunk>} chunks
+ * @param {Vec3} pos
+ * @returns{{
+ *     max_x: number,
+ *     min_x: number,
+ *     max_z: number,
+ *     min_z: number
+ *     max_y: number,
+ *     min_y: number,
+ * } | null}
+ */
+export function check_bomb_chunk_collision(chunks, pos) {
+    const bomb_max_x = pos.x + 1;
+    const bomb_min_x = pos.x;
+    const bomb_max_y = pos.y + 1;
+    const bomb_min_y = pos.y;
+    const bomb_max_z = pos.z + 1;
+    const bomb_min_z = pos.z;
+    
+    for (const c of chunks.values()) {
+        if (
+            c.x > bomb_max_x ||
+            c.x + CHUNK_SIZE_X < bomb_min_x ||
+            c.z > bomb_max_z ||
+            c.z + CHUNK_SIZE_Z < bomb_min_z
+        ) {
+            continue;
+        }
+
+        for (let x = 0; x < CHUNK_SIZE_X; x++) {
+            for (let y = 0; y < CHUNK_SIZE_Y; y++) {
+                for (let z = 0; z < CHUNK_SIZE_Z; z++) {
+                    //
+                }
+            }
+        }
+    }
+}
