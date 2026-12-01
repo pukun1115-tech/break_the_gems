@@ -517,9 +517,9 @@ export class Game {
         }
     }
 
-    static update_bombs() {
+    static update_bombs(delta_time) {
         for (const bomb of Game.bombs) {
-            //
+            bomb.update(Game.frame, delta_time);
         }
     }
 
@@ -602,8 +602,11 @@ export class Game {
                     )
                 }));
 
-                //reset super break
+                //clear super break
                 Game.super_break.clear();
+
+                //clear bombs
+                Game.bombs.clear();
 
                 //start match
                 Game.is_match_finished = false;
@@ -685,6 +688,9 @@ export class Game {
 
         //super break
         Game.update_super_break(changed_blocks);
+
+        //bombs
+        Game.update_bombs(delta_time);
 
         //respawning
         Game.update_the_dead();
