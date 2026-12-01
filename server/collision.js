@@ -19,25 +19,25 @@ import {
  */
 export function check_AABB_collision(s, t) {
     const s_max = {
-        x: s.pos[0] + s.scale.[0],
-        y: s.pos.[1] + s.scale.[1],
-        z: s.pos.[2] + s.scale.[2]
+        x: s.pos[0] + s.scale[0],
+        y: s.pos[1] + s.scale[1],
+        z: s.pos[2] + s.scale[2]
     };
     const s_min = {
-        x: s.pos.[0],
-        y: s.pos.[1],
-        z: s.pos.[2]
+        x: s.pos[0],
+        y: s.pos[1],
+        z: s.pos[2]
     };
     
     const t_max = {
-        x: t.pos.[0] + t.scale.[0],
-        y: t.pos.[1] + t.scale.[1],
-        z: t.pos.[2] + t.scale.[2]
+        x: t.pos[0] + t.scale[0],
+        y: t.pos[1] + t.scale[1],
+        z: t.pos[2] + t.scale[2]
     };
     const t_min = {
-        x: t.pos.[0],
-        y: t.pos.[1],
-        z: t.pos.[2]
+        x: t.pos[0],
+        y: t.pos[1],
+        z: t.pos[2]
     };
 
     const hx = (s_max.x > t_min.x && s_min.x < t_max.x);
