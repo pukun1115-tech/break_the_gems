@@ -13,31 +13,31 @@ import {
 /** @import { Chunk } from "./chunk.js" */
 
 /**
- * @param {{ pos: Vec3, scale: Vec3 }} s
- * @param {{ pos: Vec3, scale: Vec3 }} t
+ * @param {{ pos: [number, number, number], scale: [number, number, number] }} s
+ * @param {{ pos: [number, number, number], scale: [number, number, number] }} t
  * @returns {boolean}
  */
 export function check_AABB_collision(s, t) {
     const s_max = {
-        x: s.pos.x + s.scale.x,
-        y: s.pos.y + s.scale.y,
-        z: s.pos.z + s.scale.z
+        x: s.pos[0] + s.scale.[0],
+        y: s.pos.[1] + s.scale.[1],
+        z: s.pos.[2] + s.scale.[2]
     };
     const s_min = {
-        x: s.pos.x,
-        y: s.pos.y,
-        z: s.pos.z
+        x: s.pos.[0],
+        y: s.pos.[1],
+        z: s.pos.[2]
     };
     
     const t_max = {
-        x: t.pos.x + t.scale.x,
-        y: t.pos.y + t.scale.y,
-        z: t.pos.z + t.scale.z
+        x: t.pos.[0] + t.scale.[0],
+        y: t.pos.[1] + t.scale.[1],
+        z: t.pos.[2] + t.scale.[2]
     };
     const t_min = {
-        x: t.pos.x,
-        y: t.pos.y,
-        z: t.pos.z
+        x: t.pos.[0],
+        y: t.pos.[1],
+        z: t.pos.[2]
     };
 
     const hx = (s_max.x > t_min.x && s_min.x < t_max.x);
@@ -67,6 +67,7 @@ export function check_player_chunk_collision(chunks, px, py, pz, crouch) {
     const p_min_x = px - PLAYER_HIT_X / 2;
     
     const p_min_y = py;
+    const p_height = (!crouch ? PLAYER_HIT_Y : PLAYER_HIT_Y_CROUCH);
     
     const p_max_z = pz + PLAYER_HIT_Z / 2;
     const p_min_z = pz - PLAYER_HIT_Z / 2;
@@ -95,7 +96,7 @@ export function check_player_chunk_collision(chunks, px, py, pz, crouch) {
                     const b_max_y = y + 1;
                     const b_min_y = y;
 
-                    if (check_AABB_collision({ pos: { x: p_min_x, y: p_min_y, z: p_min_z }, scale: { x: PLAYER_HIT_X, y: (!crouch ? PLAYER_HIT_Y : PLAYER_HIT_Y_CROUCH), z: PLAYER_HIT_Z } }, { pos: { x: b_min_x, y: b_min_y, z: b_min_z }, scale: { x: 1, y: 1, z: 1 } })) {
+                    if (check_AABB_collision({ pos: [p_min_x, p_min_y, p_min_z], scale: [PLAYER_HIT_X, p_height, PLAYER_HIT_Z] }, { pos: [b_min_x, b_min_y, b_min_z], scale: [1, 1, 1] })) {
                         return {
                             max_x: b_max_x,
                             min_x: b_min_x,
@@ -156,6 +157,7 @@ export function check_point_player_collision(px, py, pz, players, team) {
             return p.id;
         }
     }
+    
     return null;
 }
 
@@ -174,8 +176,9 @@ export function check_point_player_collision(px, py, pz, players, team) {
 export function check_bomb_chunk_collision(chunks, pos) {
     const bomb_max_x = pos.x + 1;
     const bomb_min_x = pos.x;
-    const bomb_max_y = pos.y + 1;
+
     const bomb_min_y = pos.y;
+
     const bomb_max_z = pos.z + 1;
     const bomb_min_z = pos.z;
     
@@ -192,9 +195,33 @@ export function check_bomb_chunk_collision(chunks, pos) {
         for (let x = 0; x < CHUNK_SIZE_X; x++) {
             for (let y = 0; y < CHUNK_SIZE_Y; y++) {
                 for (let z = 0; z < CHUNK_SIZE_Z; z++) {
-                    //
+                    if (c.map[x][y][z].type === 0) {
+                        continue;
+                    }
+
+                    const block_max_x = x + 1 + c.x;
+                    const block_min_x = x + c.x;
+                    
+                    const block_max_z = z + 1 + c.z;
+                    const block_min_z = z + c.z;
+                    
+                    const block_max_y = y + 1;
+                    const block_min_y = y;
+
+                    if (check_AABB_collision({ pos: [bomb_min_x, bomb_min_y, bomb_min_z], scale: [1, 1, 1] }, { pos: [block_min_x, block_min_y, block_min_z], scale: [1, 1, 1] })) {
+                        return {
+                            max_x: block_max_x,
+                            min_x: block_min_x,
+                            max_z: block_max_z,
+                            min_z: block_min_z,
+                            max_y: block_max_y,
+                            min_y: block_min_y
+                        };
+                    }
                 }
             }
         }
     }
+
+    return null;
 }
