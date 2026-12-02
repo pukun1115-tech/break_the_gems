@@ -1,8 +1,11 @@
+/** @import { Chunk } from "../../chunk.js" */
+
 /**
  * @param {WebGLRenderingContext} gl
+ * @param {WebGLTexture} block_texture
  * @param {Map<string, Chunk>} chunks
  */
-function draw_chunks(gl, chunks) {
+function draw_chunks(gl, block_texture, chunks) {
     gl.bindTexture(gl.TEXTURE_2D, block_texture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
