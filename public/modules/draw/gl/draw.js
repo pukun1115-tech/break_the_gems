@@ -14,3 +14,11 @@ import {
     create_texture,
     set_attribute
 } from "./gl_functions.js";
+
+/** @type {HTMLCanvasElement} */
+export const gl_canvas = document.getElementById("gl_canvas");
+/** @type {WebGLRenderingContext | null} */
+export const gl = gl_canvas.getContext("webgl");
+if (gl === null) {
+    throw new Error("cannot get webgl rendering context.");
+}
