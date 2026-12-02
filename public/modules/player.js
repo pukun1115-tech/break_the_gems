@@ -12,6 +12,14 @@ export function get_local_player() {
     return structuredClone(local_player);
 }
 
+export function get_local_player_rot() {
+    return structuredClone(loval_player);
+}
+
+export function get_local_player_FOV() {
+    return local_player.FOV;
+}
+
 /**
  * @param {{ x: number, y: number, z: number }} rot
  */
@@ -35,6 +43,7 @@ export function update_local_player(mouse_inputs, key_inputs) {
         local_player.FOV = Math.max(5, local_player.FOV - 1);
     }
 }
+
 
 function lerp(a, b, t) {
     return a + (b - a) * t;
