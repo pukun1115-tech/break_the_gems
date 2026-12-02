@@ -5,7 +5,7 @@ import {
     SERVER_FPS,
     MATCH_TIME,
     MATCH_WAITING_TIME,
-    
+
     GRAVITY,
     COLLISION_EPSILON,
 
@@ -194,15 +194,15 @@ export class Game {
         if (id === undefined) {
             return;
         }
-        
+
         Game.sockets_by_id.delete(id);
-        
+
         Game.players.delete(id);
         Game.player_inputs.delete(id);
         Game.players_states.delete(id);
-        
+
         Game.the_dead.delete(id);
-        
+
         Game.broadcast(JSON.stringify({ type: "player_left", id: id }));
 
         const player = Game.players.get(id);
@@ -247,19 +247,19 @@ export class Game {
             let next_x = player.pos.x;
             let next_z = player.pos.z;
 
-            if (input.key_inputs["KeyW"] === true) {
+            if (input.key_inputs["KeyW"] === 1) {
                 next_x += PLAYER_MOVE_SPEED * delta_time * siny / n;
                 next_z += PLAYER_MOVE_SPEED * delta_time * cosy / n;
             }
-            if (input.key_inputs["KeyS"] === true) {
+            if (input.key_inputs["KeyS"] === 1) {
                 next_x += -PLAYER_MOVE_SPEED * delta_time * siny / n;
                 next_z += -PLAYER_MOVE_SPEED * delta_time * cosy / n;
             }
-            if (input.key_inputs["KeyA"] === true) {
+            if (input.key_inputs["KeyA"] === 1) {
                 next_x += PLAYER_MOVE_SPEED * delta_time * cosy / n;
                 next_z += -PLAYER_MOVE_SPEED * delta_time * siny / n;
             }
-            if (input.key_inputs["KeyD"] === true) {
+            if (input.key_inputs["KeyD"] === 1) {
                 next_x += -PLAYER_MOVE_SPEED * delta_time * cosy / n;
                 next_z += PLAYER_MOVE_SPEED * delta_time * siny / n;
             }
@@ -309,7 +309,7 @@ export class Game {
      * @param {number} delta_time
      */
     static update_player_pos_y(player, input, state, delta_time) {
-        if (player.crouch && input.key_inputs["KeyC"] !== true) {
+        if (player.crouch && input.key_inputs["KeyC"] !== 1) {
             if (
                 check_player_chunk_collision(
                     Game.chunks,
@@ -322,7 +322,7 @@ export class Game {
                 player.crouch = false;
             }
         } else {
-            player.crouch = (input.key_inputs["KeyC"] === true);
+            player.crouch = (input.key_inputs["KeyC"] === 1);
         }
 
         state.velocity_y -= GRAVITY * delta_time;
@@ -330,7 +330,7 @@ export class Game {
         if (is_on_ground(Game.chunks, player.pos.x, player.pos.y, player.pos.z, player.crouch)) {
             state.velocity_y = 0;
 
-            if (input.key_inputs["Space"] === true) {
+            if (input.key_inputs["Space"] === 1) {
                 state.velocity_y = Math.sqrt(2 * GRAVITY * PLAYER_JUMP_HEIGHT);
             }
         }
@@ -340,7 +340,7 @@ export class Game {
         while ((sign > 0 && remaining > 0) || (sign < 0 && remaining < 0)) {
             const step = sign * Math.min(Math.abs(remaining), 0.1);
             remaining -= step;
-            
+
             const collision_y = check_player_chunk_collision(
                 Game.chunks,
                 player.pos.x,
@@ -369,10 +369,10 @@ export class Game {
      */
     static update_player_animation(player, input) {
         player.animation.walking = (
-            input.key_inputs["KeyW"] === true ||
-            input.key_inputs["KeyA"] === true ||
-            input.key_inputs["KeyS"] === true ||
-            input.key_inputs["KeyD"] === true
+            input.key_inputs["KeyW"] === 1 ||
+            input.key_inputs["KeyA"] === 1 ||
+            input.key_inputs["KeyS"] === 1 ||
+            input.key_inputs["KeyD"] === 1
         );
 
         player.animation.hit = input.mouse_inputs.left_click;
@@ -532,7 +532,7 @@ export class Game {
             if (Game.team_point.red === 0 || Game.team_point.blue === 0) {
                 Game.is_match_finished = true;
                 Game.wait_remaining_time = MATCH_WAITING_TIME;
-                
+
                 Game.broadcast(JSON.stringify({
                     type: "finish",
                     r: Game.get_winner()
@@ -665,7 +665,7 @@ export class Game {
             }
 
             //KeyQ
-            if (input.key_inputs["KeyQ"] === true) {
+            if (input.key_inputs["KeyQ"] === 1) {
                 if (state.super_break_time + SUPER_BREAK_COOLDOWN <= Game.frame) {
                     state.super_break_time = Game.frame;
                     const t = structuredClone({ pos: player.pos, rot: player.rot });
@@ -675,7 +675,7 @@ export class Game {
             }
 
             //KeyE
-            if (input.key_inputs["KeyE"] === true) {
+            if (input.key_inputs["KeyE"] === 1) {
                 if (state.bomb_time + BOMB_COOLDOWN <= Game.frame) {
                     const result = place_block(Game.chunks, Game.players, player, 7);
                     if (result !== null) {

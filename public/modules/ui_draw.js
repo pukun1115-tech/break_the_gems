@@ -15,7 +15,6 @@ resize_ui_canvas();
 
 export function ui_draw(hp, attack, team_point, rem_tm, my_team, finish, r, dead, rt) {
     ctx.clearRect(0, 0, ui_canvas.width, ui_canvas.height);
-    console.log(dead);
     if (dead) {
         ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
         ctx.fillRect(0, 0, ui_canvas.width, ui_canvas.height);

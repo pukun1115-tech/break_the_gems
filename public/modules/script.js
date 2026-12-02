@@ -145,12 +145,12 @@ socket.addEventListener("message", (event) => {
         }
 
         case "change_map": {
-            const changed_chunk_key = [];
+            const changed_chunk_key = new Set();
             for (const d of data.c) {
                 chunks.get(d.key).map[d.pos.x][d.pos.y][d.pos.z] = d.block;
-                changed_chunk_key.push(d.key);
+                changed_chunk_key.add(d.key);
             }
-            
+
             for (const key of changed_chunk_key) {
                 chunks.get(key).generate_mesh();
             }
@@ -206,7 +206,7 @@ socket.addEventListener("message", (event) => {
                 chunks.get(key).delete_buffer();
             }
             chunks.clear();
-                 
+
             for (const chunk_key of Object.keys(data.chunks)) {
                 const { x: pos_x, z: pos_z } = parse_chunk_key(chunk_key);
                 const c = new Chunk(pos_x, pos_z);
