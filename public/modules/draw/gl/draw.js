@@ -73,6 +73,18 @@ if (block_texture === null || player_texture === null) {
 gl.activeTexture(gl.TEXTURE0);
 gl.uniform1i(uniform_locations["texture"], 0);
 
-export function gl_draw(pos, rot, FOV, chunks, players, id, animation_time) {
+
+const FOV = 80;
+const rot = { x: 0, y: 0, z: 0 };
+
+export function set_FOV(f) {
+    FOV = f;
+}
+
+export function set_rot(x, y, z) {
+    rot.x = x; rot.y = y; rot.z = z;
+}
+
+export function gl_draw(pos, chunks, players, id, animation_time) {
     //
 }
