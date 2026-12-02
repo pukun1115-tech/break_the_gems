@@ -15,6 +15,8 @@ import {
     set_attribute
 } from "./gl_functions.js";
 
+import { draw_chunks } from "./chunks.js";
+
 import { Mat4 } from "./matrix.js";
 
 /** @type {HTMLCanvasElement} */
