@@ -22,3 +22,55 @@ export const gl = gl_canvas.getContext("webgl");
 if (gl === null) {
     throw new Error("cannot get webgl rendering context.");
 }
+
+gl.enable(gl.DEPTH_TEST);
+gl.enable(gl.CULL_FACE);
+gl.frontFace(gl.CCW);
+gl.clearColor(0.5, 0.5, 1.0, 1.0);
+gl.clearDepth(1.0);
+
+function resize_gl_canvas(gl) {
+    gl_canvas.width = window.innerWidth;
+    gl_canvas.height = window.innerHeight;
+    gl.viewport(0, 0, gl_canvas.width, gl_canvas.height);
+}
+
+window.addEventListener("resize", () => {
+    setTimeout(() => {
+        resize_gl_canvas(gl);
+    }, 10);
+});
+resize_gl_canvas(gl);
+
+const vertex_shader = create_shader(gl, vertex_shader_source, "vertex");
+const fragment_shader = create_shader(gl, fragment_shader_source, "fragment");
+if (vertex_shader === null || fragment_shader === null) {
+    throw new Error("cannot create shader");
+}
+
+const program = create_program(gl, vertex_shader, fragment_shader);
+if (program === null) {
+    throw new Error("create_program");
+}
+
+gl.useProgram(program);
+
+/** @type {Record<string, number>} */
+const attribute_locations = get_attribute_locations(gl, program);
+/** @type {Record<string, number>} */
+const attribute_strides = get_attribute_strides();
+
+/** @type {Record<string, number>} */
+const uniform_locations = get_uniform_locations(gl, program);
+
+const block_texture = await create_texture(gl, "../images/block_texture.png");
+const player_texture = await create_texture(gl, "../images/player_texture.png");
+if (block_texture === null || player_texture === null) {
+    throw new Error("cannot create texture");
+}
+gl.activeTexture(gl.TEXTURE0);
+gl.uniform1i(uniform_locations["texture"], 0);
+
+export function gl_draw(pos, rot, FOV, chunks, players, id, animation_time) {
+    //
+}
