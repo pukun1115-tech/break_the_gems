@@ -145,11 +145,14 @@ socket.addEventListener("message", (event) => {
         }
 
         case "change_map": {
+            const changed_chunk_key = [];
             for (const d of data.c) {
                 chunks.get(d.key).map[d.pos.x][d.pos.y][d.pos.z] = d.block;
+                changed_chunk_key.push(d.key);
             }
-            for (const c of chunks.values()) {
-                c.generate_mesh();
+            
+            for (const key of changed_chunk_key) {
+                chunks.get(key).generate_mesh();
             }
             break;
         }
@@ -199,9 +202,13 @@ socket.addEventListener("message", (event) => {
         }
 
         case "set_chunks": {
+            for (const key of chunks.keys()) {
+                chunks.get(key).delete_buffer();
+            }
+            chunks.clear();
+                 
             for (const chunk_key of Object.keys(data.chunks)) {
                 const { x: pos_x, z: pos_z } = parse_chunk_key(chunk_key);
-                chunks.get(chunk_key).delete_buffer();
                 const c = new Chunk(pos_x, pos_z);
                 c.set_map(data.chunks[chunk_key]);
                 c.generate_mesh();
@@ -303,7 +310,16 @@ function send_input() {
         socket.send(JSON.stringify({
             type: "input",
             input: {
-                key_inputs: key_inputs,
+                key_inputs: {
+                    "KeyW": Number(Boolean(key_inputs["KeyW"])),
+                    "KeyA": Number(Boolean(key_inputs["KeyA"])),
+                    "KeyS": Number(Boolean(key_inputs["KeyS"])),
+                    "KeyD": Number(Boolean(key_inputs["KeyD"])),
+                    "KeyC": Number(Boolean(key_inputs["KeyC"])),
+                    "KeyQ": Number(Boolean(key_inputs["KeyQ"])),
+                    "KeyE": Number(Boolean(key_inputs["KeyE"])),
+                    "Space": Number(Boolean(key_inputs["Space"]))
+                },
                 mouse_inputs: {
                     left_click: mouse_inputs.left_click,
                     right_click: mouse_inputs.right_click
