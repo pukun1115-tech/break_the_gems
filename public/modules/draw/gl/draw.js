@@ -15,6 +15,8 @@ import {
     set_attribute
 } from "./gl_functions.js";
 
+import { Mat4 } from "./matrix.js";
+
 /** @type {HTMLCanvasElement} */
 export const gl_canvas = document.getElementById("gl_canvas");
 /** @type {WebGLRenderingContext | null} */
