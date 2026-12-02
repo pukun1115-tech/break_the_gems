@@ -1,6 +1,6 @@
 import { BOMB_DISTANCE, BOMB_FUSE_TIME, GRAVITY, CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z } from "./config.js";
 import { get_chunk_key, parse_chunk_key } from "./chunk.js";
-import { check_AABB_collision } from "./collision.js";
+import { check_bomb_chunk_collision } from "./collision.js";
 
 /** @import { Vec3, Block } from "./types.js" */
 /** @import { Chunk } from "./chunk.js" */
@@ -18,13 +18,24 @@ export class Bomb {
         this.t = frame;
     }
 
-    update(frame, delta_time) {
+    /**
+     * @param {number} frame
+     * @param {number} delta_time
+     * @param {Map<string, Chunk>} chunks
+     */
+    update(frame, delta_time, chunks) {
         if (frame >= this.t + BOMB_FUSE_TIME) {
             //
         } else {
-            this.pos.x += this.velocity.x * delta_time;
-            this.pos.y += this.velocity.y * delta_time;
-            this.pos.z += this.velocity.z * delta_time;
+            if (check_bomb_chunk_collision(chunks, { x: this.pos.x + this.velocity.x * delta_time, y: this.pos.y, z: this.pos.z })) {
+                this.pos.x += this.velocity.x * delta_time;
+            }
+            if (false) {
+                this.pos.y += this.velocity.y * delta_time;
+            }
+            if (false) {
+                this.pos.z += this.velocity.z * delta_time;
+            }
 
             this.velocity.y -= GRAVITY * delta_time;
         }
