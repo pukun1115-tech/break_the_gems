@@ -85,6 +85,10 @@ export function set_rot(x, y, z) {
     rot.x = x; rot.y = y; rot.z = z;
 }
 
+export function get_rot() {
+    return structuredClone(rot);
+}
+
 export function gl_draw(pos, chunks, players, id, animation_time) {
     //
 }
