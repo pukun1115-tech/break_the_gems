@@ -53,6 +53,9 @@ import {
     PLAYER_MESH_LEG_Z,
 } from "./player_mesh.js";
 
+/** @import { Vec3 } from "./types.js" */
+/** @import { Chunk } from "./chunk.js" */
+
 /** @type {HTMLCanvasElement} */
 export const gl_canvas = document.getElementById("gl_canvas");
 /** @type {WebGLRenderingContext | null} */
@@ -188,6 +191,9 @@ const v_matrix = Mat4.identity(Mat4.create());
 const p_matrix = Mat4.identity(Mat4.create());
 const mvp_matrix = Mat4.identity(Mat4.create());
 
+/**
+ * @param {Map<string, Chunk>} chunks
+ */
 function draw_chunks(chunks) {
     gl.bindTexture(gl.TEXTURE_2D, block_texture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
@@ -370,10 +376,23 @@ function draw_players(players, id, animation_time) {
     }
 }
 
-export function draw_arm(id, animation_time) {
+function draw_arm(id, animation_time) {
     gl.disable(gl.DEPTH_TEST);
     Mat4.lookAt(v_matrix, [0, 0, 0], [0, 0, 1], [0, 1, 0]);
     gl.enable(gl.DEPTH_TEST);
+}
+
+/**
+ * @param {Array<{ pos: Vec3, placed_time: number }>} bombs
+ */
+function draw_bombs(bombs) {
+    gl.bindTexture(gl.TEXTURE_2D, block_texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+
+    for (const b of bombs) {
+        //
+    }
 }
 
 export function gl_draw(pos, rot, FOV, chunks, players, id, animation_time) {
