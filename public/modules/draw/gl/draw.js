@@ -90,5 +90,5 @@ export function get_rot() {
 }
 
 export function gl_draw(pos, chunks, players, id, animation_time) {
-    //
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 }
