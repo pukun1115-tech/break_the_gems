@@ -5,7 +5,6 @@ import {
     get_attribute_strides,
     get_uniform_locations
 } from "./shader.js";
-
 import {
     create_shader,
     create_program,
@@ -14,10 +13,14 @@ import {
     create_texture,
     set_attribute
 } from "./gl_functions.js";
-
-import { draw_chunks } from "./chunks.js";
-
 import { Mat4 } from "./matrix.js";
+import { deg2rad, rotate_vector_XYZ } from "../../rotation.js";
+
+import {
+    PLAYER_EYE_Y,
+    PLAYER_EYE_Y_CROUCH
+} from "../../config.js";
+import { draw_chunks } from "./chunks.js";
 
 /** @type {HTMLCanvasElement} */
 export const gl_canvas = document.getElementById("gl_canvas");
@@ -74,9 +77,9 @@ if (block_texture === null || player_texture === null) {
 }
 gl.activeTexture(gl.TEXTURE0);
 gl.uniform1i(uniform_locations["texture"], 0);
+//----------------------------------------------\\
 
-
-const FOV = 80;
+let FOV = 80;
 const rot = { x: 0, y: 0, z: 0 };
 
 export function set_FOV(f) {
@@ -91,6 +94,50 @@ export function get_rot() {
     return structuredClone(rot);
 }
 
+const v_matrix = Mat4.identity(Mat4.create());
+const p_matrix = Mat4.identity(Mat4.create());
+
 export function gl_draw(pos, chunks, players, id, animation_time) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    Mat4.identity(v_matrix);
+    Mat4.identity(p_matrix);
+
+    const center = rotate_vector_XYZ(
+        { x: 0, y: 0, z: 1 },
+        { x: deg2rad(rot.x), y: deg2rad(rot.y), z: deg2rad(rot.z) }
+    );
+    const up = rotate_vector_XYZ(
+        { x: 0, y: 1, z: 0 },
+        { x: deg2rad(rot.x), y: deg2rad(rot.y), z: deg2rad(rot.z) }
+    );
+    const eye_y = (players.find((p) => {
+        return (p.id === id);
+    }).crouch ? PLAYER_EYE_Y_CROUCH : PLAYER_EYE_Y);
+
+    Mat4.lookAt(
+        v_matrix,
+        [pos.x, pos.y + eye_y, pos.z],
+        [pos.x + center.x, pos.y + eye_y + center.y, pos.z + center.z],
+        [up.x, up.y, up.z]
+    );
+
+    Mat4.perspective(
+        p_matrix,
+        deg2rad(FOV),
+        gl_canvas.width / gl_canvas.height,
+        0.01,
+        256
+    );
+
+    draw_chunks(
+        gl,
+        attribute_locations,
+        attribute_strides,
+        uniform_locations,
+        block_texture,
+        v_matrix,
+        p_matrix,
+        chunks
+    );
 }
