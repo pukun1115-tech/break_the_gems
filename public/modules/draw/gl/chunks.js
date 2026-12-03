@@ -12,10 +12,11 @@ const mvp_matrix = Mat4.identity(Mat4.create());
  * @param {WebGLRenderingContext} gl
  * @param {Record<string, number>} attribute_locations
  * @param {Record<string, number>} attribute_strides
+ * @param {Record<string, number>} uniform_locations
  * @param {WebGLTexture} block_texture
  * @param {Map<string, Chunk>} chunks
  */
-export function draw_chunks(gl, attribute_locations, attribute_strides, block_texture, chunks) {
+export function draw_chunks(gl, attribute_locations, attribute_strides, uniform_locations, block_texture, chunks) {
     gl.bindTexture(gl.TEXTURE_2D, block_texture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
