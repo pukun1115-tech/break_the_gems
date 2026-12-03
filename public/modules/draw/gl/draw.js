@@ -17,6 +17,10 @@ import { Mat4 } from "./matrix.js";
 import { deg2rad, rotate_vector_XYZ } from "../../rotation.js";
 
 import {
+    cube_mesh_index,
+    cube_mesh_position
+} from "./cube_mesh.js";
+import {
     PLAYER_EYE_Y,
     PLAYER_EYE_Y_CROUCH
 } from "../../config.js";
@@ -77,6 +81,11 @@ if (block_texture === null || player_texture === null) {
 }
 gl.activeTexture(gl.TEXTURE0);
 gl.uniform1i(uniform_locations["texture"], 0);
+
+export const cube_ibo = create_ibo(gl, cube_mesh_index);
+export const cube_position_vbo = create_vbo(gl, cube_mesh_position);
+export const cube_color_vbo_white = create_vbo(gl, new Float32Array(96).fill(1.0));
+export const cube_stage_vbo_8 = create_vbo(gl, new Float32Array(24).fill(8.0));
 //----------------------------------------------\\
 
 let FOV = 80;
