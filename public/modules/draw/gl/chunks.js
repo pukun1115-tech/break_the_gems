@@ -31,6 +31,9 @@ export function draw_chunks(
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
 
     Mat4.identity(m_matrix);
+    Mat4.multiply(mvp_matrix, p_matrix, v_matrix);
+    Mat4.multiply(mvp_matrix, mvp_matrix, m_matrix);
+    gl.uniformMatrix4fv(uniform_locations["mvp_matrix"], false, mvp_matrix);
     
     for (const c of chunks.values()) {
         set_attribute(gl, {
