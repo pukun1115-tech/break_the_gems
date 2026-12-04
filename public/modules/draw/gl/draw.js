@@ -1,3 +1,4 @@
+//@ts-check
 import {
     vertex_shader_source,
     fragment_shader_source,
@@ -11,7 +12,6 @@ import {
     create_vbo,
     create_ibo,
     create_texture,
-    set_attribute
 } from "./gl_functions.js";
 import { Mat4 } from "./matrix.js";
 import { deg2rad, rotate_vector_XYZ } from "../../rotation.js";
@@ -22,7 +22,7 @@ import {
 } from "./cube_mesh.js";
 import {
     player_head_texture_coord,
-    
+
     player_body_texture_coord_red,
     player_body_texture_coord_blue,
 
@@ -37,11 +37,13 @@ import {
     PLAYER_EYE_Y_CROUCH
 } from "../../config.js";
 import { draw_chunks } from "./chunks.js";
+import { draw_players } from "./players.js";
 
-/** @type {HTMLCanvasElement} */
-export const gl_canvas = document.getElementById("gl_canvas");
-/** @type {WebGLRenderingContext | null} */
-export const gl = gl_canvas.getContext("webgl");
+/** @import { Vec3, ID } from "../../types.js" */
+/** @import { Chunk } from "../../chunk.js" */
+
+export const gl_canvas = /** @type {HTMLCanvasElement} */(document.getElementById("gl_canvas"));
+export const gl = /** @type {WebGLRenderingContext} */ (gl_canvas.getContext("webgl"));
 if (gl === null) {
     throw new Error("cannot get webgl rendering context.");
 }
@@ -52,6 +54,9 @@ gl.frontFace(gl.CCW);
 gl.clearColor(0.5, 0.5, 1.0, 1.0);
 gl.clearDepth(1.0);
 
+/**
+ * @param {WebGLRenderingContext} gl
+ */
 function resize_gl_canvas(gl) {
     gl_canvas.width = window.innerWidth;
     gl_canvas.height = window.innerHeight;
@@ -86,8 +91,8 @@ const attribute_strides = get_attribute_strides();
 /** @type {Record<string, number>} */
 const uniform_locations = get_uniform_locations(gl, program);
 
-const block_texture = await create_texture(gl, "../images/block_texture.png");
-const player_texture = await create_texture(gl, "../images/player_texture.png");
+const block_texture = /** @type {WebGLTexture} */ (await create_texture(gl, "../images/block_texture.png"));
+const player_texture = /** @type {WebGLTexture} */ (await create_texture(gl, "../images/player_texture.png"));
 if (block_texture === null || player_texture === null) {
     throw new Error("cannot create texture");
 }
@@ -114,10 +119,18 @@ const player_leg_texture_coord_blue_vbo = create_vbo(gl, player_leg_texture_coor
 let FOV = 80;
 const rot = { x: 0, y: 0, z: 0 };
 
+/**
+ * @param {number} f
+ */
 export function set_FOV(f) {
     FOV = f;
 }
 
+/**
+ * @param {number} x
+ * @param {number} y
+ * @param {number} z
+ */
 export function set_rot(x, y, z) {
     rot.x = x; rot.y = y; rot.z = z;
 }
@@ -129,6 +142,13 @@ export function get_rot() {
 const v_matrix = Mat4.identity(Mat4.create());
 const p_matrix = Mat4.identity(Mat4.create());
 
+/**
+ * @param {Vec3} pos 
+ * @param {Map<string, Chunk>} chunks 
+ * @param {Array<{ id: ID, pos: Vec3, rot: Vec3, team: "red" | "blue", dead: boolean, crouch: boolean}>} players 
+ * @param {ID} id 
+ * @param {Map<id, { walking: number | -1, hit: number | -1}>} animation_time 
+ */
 export function gl_draw(pos, chunks, players, id, animation_time) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
@@ -145,7 +165,7 @@ export function gl_draw(pos, chunks, players, id, animation_time) {
     );
     const eye_y = (players.find((p) => {
         return (p.id === id);
-    }).crouch ? PLAYER_EYE_Y_CROUCH : PLAYER_EYE_Y);
+    })?.crouch ? PLAYER_EYE_Y_CROUCH : PLAYER_EYE_Y);
 
     Mat4.lookAt(
         v_matrix,
@@ -171,5 +191,31 @@ export function gl_draw(pos, chunks, players, id, animation_time) {
         v_matrix,
         p_matrix,
         chunks
+    );
+
+    draw_players(
+        gl,
+        attribute_locations,
+        attribute_strides,
+        uniform_locations,
+        player_texture,
+        {
+            cube_ibo,
+            cube_position_vbo,
+            cube_color_vbo_white,
+            cube_stage_vbo_8,
+            player_head_texture_coord_vbo,
+            player_body_texture_coord_red_vbo,
+            player_body_texture_coord_blue_vbo,
+            player_arm_texture_coord_red_vbo,
+            player_arm_texture_coord_blue_vbo,
+            player_leg_texture_coord_red_vbo,
+            player_leg_texture_coord_blue_vbo,
+        },
+        v_matrix,
+        p_matrix,
+        players,
+        id,
+        animation_time
     );
 }

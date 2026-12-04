@@ -63,14 +63,13 @@ export function create_program(gl, vs, fs) {
 /**
  * @param {WebGLRenderingContext} gl
  * @param {Array<number> | Float32Array} data
- * @returns {WebGLBuffer | null}
+ * @returns {WebGLBuffer}
  */
 export function create_vbo(gl, data) {
     /** @type {WebGLBuffer | null} */
     const vbo = gl.createBuffer();
     if (vbo === null) {
-        console.error(new Error("cannot create buffer."));
-        return null;
+        throw new Error("cannot create buffer.");
     }
 
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
@@ -87,14 +86,13 @@ export function create_vbo(gl, data) {
 /**
  * @param {WebGLRenderingContext} gl
  * @param {Array<number> | Uint16Array} data 
- * @returns {WebGLBuffer | null}
+ * @returns {WebGLBuffer}
  */
 export function create_ibo(gl, data) {
     /** @type {WebGLBuffer | null} */
     const ibo = gl.createBuffer();
     if (ibo === null) {
-        console.error(new Error("cannot create buffer."));
-        return null;
+        throw new Error("cannot create buffer.");
     }
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
