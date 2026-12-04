@@ -1,5 +1,26 @@
 import { set_attribute } from "./gl_functions.js";
 import { Mat4 } from "./matrix.js";
+import { deg2rad } from "../../rotation.js";
+import { cube_mesh_index_count } from "./cube_mesh.js";
+
+import { PLAYER_CROUCH_ANGLE } from "../../config.js";
+import {
+    PLAYER_MESH_HEAD_X,
+    PLAYER_MESH_HEAD_Y,
+    PLAYER_MESH_HEAD_Z,
+
+    PLAYER_MESH_BODY_X,
+    PLAYER_MESH_BODY_Y,
+    PLAYER_MESH_BODY_Z,
+
+    PLAYER_MESH_ARM_X,
+    PLAYER_MESH_ARM_Y,
+    PLAYER_MESH_ARM_Z,
+
+    PLAYER_MESH_LEG_X,
+    PLAYER_MESH_LEG_Y,
+    PLAYER_MESH_LEG_Z
+} from "./player_mesh.js";
 
 /** @import { ID } from "../../types.js" */
 
@@ -24,6 +45,8 @@ export function draw_players(
     uniform_locations,
     player_texture,
     webgl_buffer_objects,
+    v_matrix,
+    p_matrix,
     players,
     id,
     animation_time
@@ -46,5 +69,159 @@ export function draw_players(
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
 
-    //set_attribute();
+    set_attribute({
+        "position": cube_position_vbo,
+        "color": cube_color_vbo_white,
+        "stage": cube_stage_vbo_8
+    }, attribute_locations, attribute_strides);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, cube_ibo);
+
+    for (const p of players) {
+        if (p.id === id || p.dead) {
+            continue;
+        }
+
+        //head
+        set_attribute(gl, {
+            "texture_coord": player_head_texture_coord_vbo
+        }, attribute_locations, attribute_strides);
+
+        Mat4.identity(m_matrix);
+        Mat4.translate(m_matrix, m_matrix, p.pos.x, p.pos.y + PLAYER_MESH_LEG_Y, p.pos.z);
+        Mat4.rotateY(m_matrix, m_matrix, deg2rad(p.rot.y));
+        if (p.crouch) {
+            Mat4.rotateX(m_matrix, m_matrix, deg2rad(PLAYER_CROUCH_ANGLE));
+            Mat4.translate(m_matrix, m_matrix, 0, PLAYER_MESH_BODY_Y, 0);
+            Mat4.rotateX(m_matrix, m_matrix, deg2rad(-PLAYER_CROUCH_ANGLE));
+        } else {
+            Mat4.translate(m_matrix, m_matrix, 0, PLAYER_MESH_BODY_Y, 0);
+        }
+
+        Mat4.rotateX(m_matrix, m_matrix, deg2rad(p.rot.x));
+        Mat4.translate(m_matrix, m_matrix, 0, PLAYER_MESH_HEAD_Y / 2, 0);
+
+        Mat4.scale(m_matrix, m_matrix, PLAYER_MESH_HEAD_X, PLAYER_MESH_HEAD_Y, PLAYER_MESH_HEAD_Z);
+
+        Mat4.multiply(mvp_matrix, p_matrix, v_matrix);
+        Mat4.multiply(mvp_matrix, mvp_matrix, m_matrix);
+
+        gl.uniformMatrix4fv(uniform_locations["mvp_matrix"], false, mvp_matrix);
+        gl.drawElements(gl.TRIANGLES, cube_mesh_index_count, gl.UNSIGNED_SHORT, 0);
+
+
+        //body
+        set_attribute(gl, {
+            "texture_coord": (p.team === "red" ? player_body_texture_coord_red_vbo : player_body_texture_coord_blue_vbo)
+        }, attribute_locations, attribute_strides);
+
+        Mat4.identity(m_matrix);
+        Mat4.translate(m_matrix, m_matrix, p.pos.x, p.pos.y + PLAYER_MESH_LEG_Y, p.pos.z);
+        Mat4.rotateY(m_matrix, m_matrix, deg2rad(p.rot.y));
+        if (p.crouch) {
+            Mat4.rotateX(m_matrix, m_matrix, deg2rad(PLAYER_CROUCH_ANGLE));
+            Mat4.translate(m_matrix, m_matrix, 0, PLAYER_MESH_BODY_Y / 2, 0);
+        } else {
+            Mat4.translate(m_matrix, m_matrix, 0, PLAYER_MESH_BODY_Y / 2, 0);
+        }
+
+        Mat4.scale(m_matrix, m_matrix, PLAYER_MESH_BODY_X, PLAYER_MESH_BODY_Y, PLAYER_MESH_BODY_Z);
+
+        Mat4.multiply(mvp_matrix, p_matrix, v_matrix);
+        Mat4.multiply(mvp_matrix, mvp_matrix, m_matrix);
+
+        gl.uniformMatrix4fv(uniform_locations["mvp_matrix"], false, mvp_matrix);
+        gl.drawElements(gl.TRIANGLES, cube_mesh_index_count, gl.UNSIGNED_SHORT, 0);
+
+
+        //arm
+        set_attribute(gl, {
+            "texture_coord": (p.team === "red" ? player_arm_texture_coord_red_vbo : player_arm_texture_coord_blue_vbo)
+        }, attribute_locations, attribute_strides);
+        const arm_x_angle = get_arm_angles(p.id, animation_time);
+
+        //right
+        Mat4.identity(m_matrix);
+        Mat4.translate(m_matrix, m_matrix, p.pos.x, p.pos.y + PLAYER_MESH_LEG_Y, p.pos.z);
+        Mat4.rotateY(m_matrix, m_matrix, deg2rad(p.rot.y));
+        if (p.crouch) {
+            Mat4.rotateX(m_matrix, m_matrix, deg2rad(PLAYER_CROUCH_ANGLE));
+            Mat4.translate(m_matrix, m_matrix, -PLAYER_MESH_LEG_X - PLAYER_MESH_ARM_X / 2, PLAYER_MESH_BODY_Y, 0);
+            Mat4.rotateX(m_matrix, m_matrix, deg2rad(-PLAYER_CROUCH_ANGLE));
+        } else {
+            Mat4.translate(m_matrix, m_matrix, -PLAYER_MESH_LEG_X - PLAYER_MESH_ARM_X / 2, PLAYER_MESH_BODY_Y, 0);
+        }
+        Mat4.rotateX(m_matrix, m_matrix, arm_x_angle.right);
+        Mat4.translate(m_matrix, m_matrix, 0, -PLAYER_MESH_ARM_Y / 2, 0);
+
+        Mat4.scale(m_matrix, m_matrix, PLAYER_MESH_ARM_X, PLAYER_MESH_ARM_Y, PLAYER_MESH_ARM_Z);
+
+        Mat4.multiply(mvp_matrix, p_matrix, v_matrix);
+        Mat4.multiply(mvp_matrix, mvp_matrix, m_matrix);
+
+        gl.uniformMatrix4fv(uniform_locations["mvp_matrix"], false, mvp_matrix);
+        gl.drawElements(gl.TRIANGLES, cube_mesh_index_count, gl.UNSIGNED_SHORT, 0);
+
+        //left
+        Mat4.identity(m_matrix);
+        Mat4.translate(m_matrix, m_matrix, p.pos.x, p.pos.y + PLAYER_MESH_LEG_Y, p.pos.z);
+        Mat4.rotateY(m_matrix, m_matrix, deg2rad(p.rot.y));
+        if (p.crouch) {
+            Mat4.rotateX(m_matrix, m_matrix, deg2rad(PLAYER_CROUCH_ANGLE));
+            Mat4.translate(m_matrix, m_matrix, +PLAYER_MESH_LEG_X + PLAYER_MESH_ARM_X / 2, PLAYER_MESH_BODY_Y, 0);
+            Mat4.rotateX(m_matrix, m_matrix, deg2rad(-PLAYER_CROUCH_ANGLE));
+        } else {
+            Mat4.translate(m_matrix, m_matrix, +PLAYER_MESH_LEG_X + PLAYER_MESH_ARM_X / 2, PLAYER_MESH_BODY_Y, 0);
+        }
+        Mat4.rotateX(m_matrix, m_matrix, arm_x_angle.left);
+        Mat4.translate(m_matrix, m_matrix, 0, -PLAYER_MESH_ARM_Y / 2, 0);
+
+        Mat4.scale(m_matrix, m_matrix, PLAYER_MESH_ARM_X, PLAYER_MESH_ARM_Y, PLAYER_MESH_ARM_Z);
+
+        Mat4.multiply(mvp_matrix, p_matrix, v_matrix);
+        Mat4.multiply(mvp_matrix, mvp_matrix, m_matrix);
+
+        gl.uniformMatrix4fv(uniform_locations["mvp_matrix"], false, mvp_matrix);
+        gl.drawElements(gl.TRIANGLES, cube_mesh_index_count, gl.UNSIGNED_SHORT, 0);
+
+
+        //leg
+        set_attribute(gl, {
+            "texture_coord": (p.team === "red" ? player_leg_texture_coord_red_vbo : player_leg_texture_coord_blue_vbo)
+        }, attribute_locations, attribute_strides);
+        const leg_x_angle = get_leg_angles(p.id, animation_time);
+
+        //left
+        Mat4.identity(m_matrix);
+        Mat4.translate(m_matrix, m_matrix, p.pos.x, p.pos.y + PLAYER_MESH_LEG_Y, p.pos.z);
+
+        Mat4.rotateY(m_matrix, m_matrix, deg2rad(p.rot.y));
+        Mat4.translate(m_matrix, m_matrix, -PLAYER_MESH_LEG_X / 2, 0, 0);
+        Mat4.rotateX(m_matrix, m_matrix, leg_x_angle.left);
+        Mat4.translate(m_matrix, m_matrix, 0, -PLAYER_MESH_LEG_Y / 2, 0);
+
+        Mat4.scale(m_matrix, m_matrix, PLAYER_MESH_LEG_X, PLAYER_MESH_LEG_Y, PLAYER_MESH_LEG_Z);
+
+        Mat4.multiply(mvp_matrix, p_matrix, v_matrix);
+        Mat4.multiply(mvp_matrix, mvp_matrix, m_matrix);
+
+        gl.uniformMatrix4fv(uniform_locations["mvp_matrix"], false, mvp_matrix);
+        gl.drawElements(gl.TRIANGLES, cube_mesh_index_count, gl.UNSIGNED_SHORT, 0);
+
+        //right
+        Mat4.identity(m_matrix);
+        Mat4.translate(m_matrix, m_matrix, p.pos.x, p.pos.y + PLAYER_MESH_LEG_Y, p.pos.z);
+
+        Mat4.rotateY(m_matrix, m_matrix, deg2rad(p.rot.y));
+        Mat4.translate(m_matrix, m_matrix, PLAYER_MESH_LEG_X / 2, 0, 0);
+        Mat4.rotateX(m_matrix, m_matrix, leg_x_angle.right);
+        Mat4.translate(m_matrix, m_matrix, 0, -PLAYER_MESH_LEG_Y / 2, 0);
+
+        Mat4.scale(m_matrix, m_matrix, PLAYER_MESH_LEG_X, PLAYER_MESH_LEG_Y, PLAYER_MESH_LEG_Z);
+
+        Mat4.multiply(mvp_matrix, p_matrix, v_matrix);
+        Mat4.multiply(mvp_matrix, mvp_matrix, m_matrix);
+
+        gl.uniformMatrix4fv(uniform_locations["mvp_matrix"], false, mvp_matrix);
+        gl.drawElements(gl.TRIANGLES, cube_mesh_index_count, gl.UNSIGNED_SHORT, 0);
+    }
 }
