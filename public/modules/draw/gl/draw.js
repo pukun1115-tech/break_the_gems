@@ -21,6 +21,18 @@ import {
     cube_mesh_position
 } from "./cube_mesh.js";
 import {
+    player_head_texture_coord,
+    
+    player_body_texture_coord_red,
+    player_body_texture_coord_blue,
+
+    player_arm_texture_coord_red,
+    player_arm_texture_coord_blue,
+
+    player_leg_texture_coord_red,
+    player_leg_texture_coord_blue
+} from "./player_mesh.js";
+import {
     PLAYER_EYE_Y,
     PLAYER_EYE_Y_CROUCH
 } from "../../config.js";
@@ -82,10 +94,21 @@ if (block_texture === null || player_texture === null) {
 gl.activeTexture(gl.TEXTURE0);
 gl.uniform1i(uniform_locations["texture"], 0);
 
-export const cube_ibo = create_ibo(gl, cube_mesh_index);
-export const cube_position_vbo = create_vbo(gl, cube_mesh_position);
-export const cube_color_vbo_white = create_vbo(gl, new Float32Array(96).fill(1.0));
-export const cube_stage_vbo_8 = create_vbo(gl, new Float32Array(24).fill(8.0));
+const cube_ibo = create_ibo(gl, cube_mesh_index);
+const cube_position_vbo = create_vbo(gl, cube_mesh_position);
+const cube_color_vbo_white = create_vbo(gl, new Float32Array(96).fill(1.0));
+const cube_stage_vbo_8 = create_vbo(gl, new Float32Array(24).fill(8.0));
+
+const player_head_texture_coord_vbo = create_vbo(gl, player_head_texture_coord);
+
+const player_body_texture_coord_red_vbo = create_vbo(gl, player_body_texture_coord_red);
+const player_body_texture_coord_blue_vbo = create_vbo(gl, player_body_texture_coord_blue);
+
+const player_arm_texture_coord_red_vbo = create_vbo(gl, player_arm_texture_coord_red);
+const player_arm_texture_coord_blue_vbo = create_vbo(gl, player_arm_texture_coord_blue);
+
+const player_leg_texture_coord_red_vbo = create_vbo(gl, player_leg_texture_coord_red);
+const player_leg_texture_coord_blue_vbo = create_vbo(gl, player_leg_texture_coord_blue);
 //----------------------------------------------\\
 
 let FOV = 80;
