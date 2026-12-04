@@ -13,7 +13,7 @@ const mvp_matrix = Mat4.identity(Mat4.create());
  * @param {Record} uniform_locations
  * @param {WebGLTexture} player_texture
  * @param {Record<string, WebGLBuffer>} webgl_buffer_objects
- * @param {*} players
+ * @param {Array<*>} players
  * @param {ID} id
  * @param {Map<id, number | -1>} animation_time
  */
@@ -32,7 +32,14 @@ export function draw_players(
         cube_ibo,
         cube_position_vbo,
         cube_color_vbo_white,
-        cube_stage_vbo_8
+        cube_stage_vbo_8,
+        player_head_texture_coord_vbo,
+        player_body_texture_coord_red_vbo,
+        player_body_texture_coord_blue_vbo,
+        player_arm_texture_coord_red_vbo,
+        player_arm_texture_coord_blue_vbo,
+        player_leg_texture_coord_red_vbo,
+        player_leg_texture_coord_blue_vbo,
     } = webgl_buffer_objects;
     
     gl.bindTexture(gl.TEXTURE_2D, player_texture);
