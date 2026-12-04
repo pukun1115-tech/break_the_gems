@@ -1,3 +1,5 @@
+//@ts-check
+
 import { set_attribute } from "./gl_functions.js";
 import { Mat4 } from "./matrix.js";
 import { deg2rad } from "../../rotation.js";
@@ -22,21 +24,92 @@ import {
     PLAYER_MESH_LEG_Z
 } from "./player_mesh.js";
 
-/** @import { ID } from "../../types.js" */
+/** @import { Vec3, ID } from "../../types.js" */
+
+/**
+ * @param {ID} id
+ * @param {Map<id, { walking: number | -1, hit: number | -1}>} animation_time
+ * @returns {{ left: number, right: number }}
+ */
+function get_arm_angles(id, animation_time) {
+    const walk_start_time = animation_time.get(id)?.walking ?? -1;
+    const hit_start_time = animation_time.get(id)?.hit ?? -1;
+    if (walk_start_time === -1 && hit_start_time === -1) {
+        return {
+            left: 0,
+            right: 0
+        };
+    }
+
+    const walk_arm_speed = 2;
+    const hit_arm_speed = 4;
+    const walk_max_angle = deg2rad(30);
+    const hit_max_angle = deg2rad(45);
+
+    let angle = {
+        left: 0,
+        right: 0
+    };
+
+    if (walk_start_time !== -1) {
+        const walk_a = performance.now() - walk_start_time;
+        const walk_angle = Math.sin((Math.PI * 2 * (walk_arm_speed / 1000)) * walk_a) * walk_max_angle;
+        if (hit_start_time === -1) {
+            angle.right -= walk_angle;
+        }
+        angle.left += walk_angle;
+    }
+    if (hit_start_time !== -1) {
+        const hit_a = performance.now() - hit_start_time;
+        const hit_angle = (Math.sin((Math.PI * 2 * (hit_arm_speed / 1000)) * hit_a) + 1) * 0.5 * hit_max_angle;
+        angle.right -= hit_angle;
+    }
+
+    return angle;
+}
+
+/**
+ * @param {ID} id
+ * @param {Map<id, { walking: number | -1, hit: number | -1}>} animation_time
+ * @returns {{ left: number, right: number }}
+ */
+function get_leg_angles(id, animation_time) {
+    const start_time = animation_time.get(id)?.walking ?? -1;
+    if (start_time === -1) {
+        return {
+            left: 0,
+            right: 0
+        };
+    }
+
+    const speed = 2;
+    const max_angle = deg2rad(60);
+
+    const a = performance.now() - start_time;
+
+    const angle = Math.sin((Math.PI * 2 * speed / 1000) * a) * max_angle;
+
+    return {
+        left: angle,
+        right: -angle
+    };
+}
 
 const m_matrix = Mat4.identity(Mat4.create());
 const mvp_matrix = Mat4.identity(Mat4.create());
 
 /**
  * @param {WebGLRenderingContext} gl
- * @param {Record} attribute_locations
- * @param {Record} attribute_strides
- * @param {Record} uniform_locations
+ * @param {Record<string, number>} attribute_locations
+ * @param {Record<string, number>} attribute_strides
+ * @param {Record<string, number>} uniform_locations
  * @param {WebGLTexture} player_texture
  * @param {Record<string, WebGLBuffer>} webgl_buffer_objects
- * @param {Array<*>} players
+ * @param {Float32Array} v_matrix
+ * @param {Float32Array} p_matrix
+ * @param {Array<{ id: ID, pos: Vec3, rot: Vec3, team: "red" | "blue", dead: boolean, crouch: boolean}>} players
  * @param {ID} id
- * @param {Map<id, number | -1>} animation_time
+ * @param {Map<id, { walking: number | -1, hit: number | -1}>} animation_time
  */
 export function draw_players(
     gl,
@@ -64,12 +137,12 @@ export function draw_players(
         player_leg_texture_coord_red_vbo,
         player_leg_texture_coord_blue_vbo,
     } = webgl_buffer_objects;
-    
+
     gl.bindTexture(gl.TEXTURE_2D, player_texture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
 
-    set_attribute({
+    set_attribute(gl, {
         "position": cube_position_vbo,
         "color": cube_color_vbo_white,
         "stage": cube_stage_vbo_8
