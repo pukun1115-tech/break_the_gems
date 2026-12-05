@@ -13,6 +13,15 @@ window.addEventListener("resize", () => {
 });
 resize_ui_canvas();
 
+export function draw_connecting() {
+    ctx.clearRect(0, 0, ui_canvas.width, ui_canvas.height);
+
+    ctx.font = "bold 60px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("connecting", ui_canvas.width / 2, ui_canvas.height / 2);
+}
+
 export function ui_draw(
     hp,
     attack,

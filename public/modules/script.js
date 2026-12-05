@@ -10,7 +10,11 @@ import {
     get_FOV,
     set_FOV
 } from "./draw/gl/draw.js";
-import { ui_draw, ui_canvas } from "./ui_draw.js";
+import {
+    draw_connecting,
+    ui_draw,
+    ui_canvas
+} from "./ui_draw.js";
 
 const socket = new WebSocket(`${(window.location.protocol === "https:" ? "wss:" : "ws:")}//${window.location.host}`);
 
@@ -358,7 +362,9 @@ function update_local_player() {
 }
 
 function main_loop() {
-    if (id !== null) {
+    if (id === null) {
+        draw_connecting();
+    } else {
         frame++;
         //game update
         if (!dead) {
