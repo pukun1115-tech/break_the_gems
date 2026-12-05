@@ -13,9 +13,27 @@ window.addEventListener("resize", () => {
 });
 resize_ui_canvas();
 
-export function ui_draw(hp, attack, team_point, rem_tm, my_team, finish, r, dead, rt) {
+export function ui_draw(
+    hp,
+    attack,
+    team_point,
+    rem_tm,
+    my_team,
+    finish,
+    r,
+    is_dead,
+    rt
+) {
     ctx.clearRect(0, 0, ui_canvas.width, ui_canvas.height);
-    if (dead) {
+
+    draw_hp(hp);
+
+    draw_crosshair();
+    if (attack) {
+        draw_hit_effect();
+    }
+
+    if (is_dead) {
         ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
         ctx.fillRect(0, 0, ui_canvas.width, ui_canvas.height);
         ctx.fillStyle = "rgba(255, 0, 0, 1)";
@@ -25,13 +43,6 @@ export function ui_draw(hp, attack, team_point, rem_tm, my_team, finish, r, dead
         ctx.fillText("YOU DIED", ui_canvas.width / 2, ui_canvas.height / 2);
         ctx.font = "30px sans-serif";
         ctx.fillText(`respawning in ${rt}`, ui_canvas.width / 2, ui_canvas.height / 2 + 60);
-    }
-
-    draw_hp(hp);
-
-    draw_crosshair();
-    if (attack) {
-        draw_hit_effect();
     }
 
     draw_team_point(team_point);
@@ -44,9 +55,6 @@ export function ui_draw(hp, attack, team_point, rem_tm, my_team, finish, r, dead
 
 function draw_hp(hp) {
     ctx.fillStyle = "rgba(191, 191, 191, 0.75)";
-    //左下24, 24
-    //横60
-    //縦36
     ctx.fillRect(24, ui_canvas.height - 60, 60, 36);
 
     ctx.fillStyle = "rgba(0, 0, 0, 1)";
@@ -88,20 +96,20 @@ function draw_hit_effect() {
     ctx.stroke();
 }
 
-function draw_team_point(teamPoint) {
-    const centerX = ui_canvas.width / 2;
+function draw_team_point(team_point) {
+    const center_x = ui_canvas.width / 2;
     ctx.font = "24px sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
     ctx.fillStyle = "rgba(255, 0, 0, 0.75)";
-    ctx.fillRect(centerX - 56, 12, 48, 24);
+    ctx.fillRect(center_x - 56, 12, 48, 24);
     ctx.fillStyle = "rgba(0, 0, 255, 0.75)";
-    ctx.fillRect(centerX + 8, 12, 48, 24);
+    ctx.fillRect(center_x + 8, 12, 48, 24);
 
     ctx.fillStyle = "rgba(255, 255, 255, 1)";
-    ctx.fillText(teamPoint.red, centerX - 32, 24);
-    ctx.fillText(teamPoint.blue, centerX + 32, 24);
+    ctx.fillText(team_point.red, center_x - 32, 24);
+    ctx.fillText(team_point.blue, center_x + 32, 24);
 }
 
 function draw_remaining_time(time) {
@@ -115,21 +123,21 @@ function draw_remaining_time(time) {
     ctx.fillText(Math.floor(time / 60) + ((time % 60) < 10 ? ":0" + (time % 60) : ":" + (time % 60)), 84, 44);
 }
 
-function draw_win(r, my_team) {
+function draw_win(result, my_team) {
     ctx.font = "bold 120px sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    if (r === "draw") {
+    if (result === "draw") {
         ctx.fillStyle = "rgba(0, 255, 0, 0.8)";
         ctx.fillText("DRAW", ui_canvas.width / 2, ui_canvas.height / 2);
         return;
     }
-    if (r === my_team) {
+
+    if (result === my_team) {
         ctx.fillStyle = "rgba(255, 0, 0, 0.8)";
         ctx.fillText("WIN", ui_canvas.width / 2, ui_canvas.height / 2);
     } else {
         ctx.fillStyle = "rgba(63, 0, 191, 0.8)";
         ctx.fillText("LOSE", ui_canvas.width / 2, ui_canvas.height / 2);
     }
-
 }

@@ -123,7 +123,14 @@ const rot = { x: 0, y: 0, z: 0 };
  * @param {number} f
  */
 export function set_FOV(f) {
-    FOV = f;
+    FOV = Math.max(2, Math.min(165, f));
+}
+
+/**
+ * @returns {number}
+ */
+export function get_FOV() {
+    return FOV;
 }
 
 /**

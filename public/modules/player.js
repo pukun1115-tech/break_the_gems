@@ -1,48 +1,4 @@
-import {
-    MOUSE_SENSITIVITY,
-    SERVER_FPS,
-} from "./config.js";
-
-const local_player = {
-    rot: { x: 0, y: 0, z: 0 },
-    FOV: 80,
-};
-
-export function get_local_player() {
-    return structuredClone(local_player);
-}
-
-export function get_local_player_rot() {
-    return structuredClone(loval_player);
-}
-
-export function get_local_player_FOV() {
-    return local_player.FOV;
-}
-
-/**
- * @param {{ x: number, y: number, z: number }} rot
- */
-export function set_local_player_rot(rot) {
-    local_player.rot = rot;
-}
-
-/**
- * @param {{movement_x: number, movement_y: number}} mouse_inputs
- * @param {Record<string, boolean>} key_inputs
- */
-export function update_local_player(mouse_inputs, key_inputs) {
-    //view
-    local_player.rot.x = Math.max(-90, Math.min(90, local_player.rot.x + mouse_inputs.movement_y * MOUSE_SENSITIVITY));
-    local_player.rot.y = local_player.rot.y - mouse_inputs.movement_x * MOUSE_SENSITIVITY;
-
-    if (key_inputs["KeyN"] === true) {
-        local_player.FOV = Math.min(120, local_player.FOV + 1);
-    }
-    if (key_inputs["KeyM"] === true) {
-        local_player.FOV = Math.max(5, local_player.FOV - 1);
-    }
-}
+import { SERVER_FPS } from "./config.js";
 
 
 function lerp(a, b, t) {

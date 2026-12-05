@@ -1,10 +1,9 @@
-import { gl } from "./gl_draw.js";
-import { create_ibo, create_vbo } from "./gl_functions.js";
+import { create_ibo, create_vbo } from "./draw/gl/gl_functions.js";
 import {
     CHUNK_SIZE_X,
     CHUNK_SIZE_Y,
     CHUNK_SIZE_Z,
-    
+
     BLOCK_TEXTURECOORD
 } from "./config.js";
 
@@ -48,7 +47,10 @@ export class Chunk {
         this.map = map;
     }
 
-    delete_buffer() {
+    /**
+     * @param {WebGLRenderingContext} gl
+     */
+    delete_buffer(gl) {
         if (this.ibo !== null) {
             gl.deleteBuffer(this.ibo);
         }
@@ -63,8 +65,11 @@ export class Chunk {
         }
     }
 
-    generate_mesh() {
-        this.delete_buffer();
+    /**
+     * @param {WebGLRenderingContext} gl
+     */
+    generate_mesh(gl) {
+        this.delete_buffer(gl);
         this.index_count = 0;
         let index_offset = 0;
         let pos = [];

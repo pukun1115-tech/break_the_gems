@@ -1,10 +1,18 @@
-import { WEBSOCKET_PROTOCOL } from "./config.js";
+import { MOUSE_SENSITIVITY } from "./config.js";
 import { Chunk, parse_chunk_key } from "./chunk.js";
-import { update_local_player, get_local_player, set_local_player_rot, get_interpolated_players } from "./player.js";
-import { gl_draw, gl_canvas } from "./gl_draw.js";
+import { get_interpolated_players } from "./player.js";
+import {
+    gl,
+    gl_draw,
+    gl_canvas,
+    get_rot,
+    set_rot,
+    get_FOV,
+    set_FOV
+} from "./draw/gl/draw.js";
 import { ui_draw, ui_canvas } from "./ui_draw.js";
 
-const socket = new WebSocket(`${WEBSOCKET_PROTOCOL}//${window.location.host}`);
+const socket = new WebSocket(`${(window.location.protocol === "https:" ? "wss:" : "ws:")}//${window.location.host}`);
 
 let id = null;
 let attack_frame = -3;
@@ -34,9 +42,7 @@ const mouse_inputs = {
     right_click: false
 };
 
-window.addEventListener("beforeunload", () => {
-    socket.close();
-});
+window.addEventListener("beforeunload", () => { socket.close(); });
 
 socket.addEventListener("close", (event) => {
     console.log("disconnected from server");
@@ -44,9 +50,7 @@ socket.addEventListener("close", (event) => {
     console.log(`reason: ${event.reason}`);
 });
 
-socket.addEventListener("error", (error) => {
-    console.log("error:", error);
-});
+socket.addEventListener("error", (error) => { console.error(new Error(error)); });
 
 socket.addEventListener("message", (event) => {
     let data = null;
@@ -77,14 +81,14 @@ socket.addEventListener("message", (event) => {
                 const { x: pos_x, z: pos_z } = parse_chunk_key(chunk_key);
                 const c = new Chunk(pos_x, pos_z);
                 c.set_map(data.chunks[chunk_key]);
-                c.generate_mesh();
+                c.generate_mesh(gl);
                 chunks.set(chunk_key, c);
             }
             break;
         }
 
         case "set_rot": {
-            set_local_player_rot(data.r);
+            set_rot(data.r.x, data.r.y, data.r.z);
             break;
         }
 
@@ -152,7 +156,7 @@ socket.addEventListener("message", (event) => {
             }
 
             for (const key of changed_chunk_key) {
-                chunks.get(key).generate_mesh();
+                chunks.get(key).generate_mesh(gl);
             }
             break;
         }
@@ -211,7 +215,7 @@ socket.addEventListener("message", (event) => {
                 const { x: pos_x, z: pos_z } = parse_chunk_key(chunk_key);
                 const c = new Chunk(pos_x, pos_z);
                 c.set_map(data.chunks[chunk_key]);
-                c.generate_mesh();
+                c.generate_mesh(gl);
                 chunks.set(chunk_key, c);
             }
             break;
@@ -234,16 +238,10 @@ socket.addEventListener("message", (event) => {
     }
 });
 
-document.addEventListener("contextmenu", (event) => {
-    event.preventDefault();
-});
+document.addEventListener("contextmenu", (event) => { event.preventDefault(); });
 
-window.addEventListener("keydown", (event) => {
-    key_inputs[event.code] = true;
-});
-window.addEventListener("keyup", (event) => {
-    key_inputs[event.code] = false;
-});
+window.addEventListener("keydown", (event) => { key_inputs[event.code] = true; });
+window.addEventListener("keyup", (event) => { key_inputs[event.code] = false; });
 
 document.addEventListener("pointerlockchange", () => {
     if (document.pointerLockElement !== gl_canvas) {
@@ -262,12 +260,9 @@ document.addEventListener("visibilitychange", () => {
 document.addEventListener("blur", () => {
     document.exitPointerLock();
 });
-gl_canvas.addEventListener("click", () => {
-    gl_canvas.requestPointerLock();
-});
-ui_canvas.addEventListener("click", () => {
-    gl_canvas.requestPointerLock();
-});
+
+gl_canvas.addEventListener("click", () => { gl_canvas.requestPointerLock(); });
+ui_canvas.addEventListener("click", () => { gl_canvas.requestPointerLock(); });
 
 gl_canvas.addEventListener("mousedown", (event) => {
     if (document.pointerLockElement !== gl_canvas) {
@@ -329,15 +324,37 @@ function send_input() {
     }
 }
 
-function send_rot(player) {
+function send_rot(rot) {
     socket.send(JSON.stringify({
         type: "rot",
         rot: {
-            x: Math.floor(player.rot.x * 10) / 10,
-            y: Math.floor(player.rot.y * 10) / 10,
-            z: Math.floor(player.rot.z * 10) / 10
+            x: Math.floor(rot.x * 10) / 10,
+            y: Math.floor(rot.y * 10) / 10,
+            z: Math.floor(rot.z * 10) / 10
         }
     }));
+}
+
+function update_local_player() {
+    //view
+
+    //rot
+    const rot = get_rot();
+    const rot_x = Math.max(-90, Math.min(90, rot.x + mouse_inputs.movement_y * MOUSE_SENSITIVITY));
+    const rot_y = rot.y - mouse_inputs.movement_x * MOUSE_SENSITIVITY;
+    set_rot(rot_x, rot_y, rot.z);
+    mouse_inputs.movement_x = 0;
+    mouse_inputs.movement_y = 0;
+
+    //FOV
+    let FOV = get_FOV();
+    if (key_inputs["KeyN"] === true) {
+        FOV += 1;
+    }
+    if (key_inputs["KeyM"] === true) {
+        FOV -= 1;
+    }
+    set_FOV(FOV);
 }
 
 function main_loop() {
@@ -345,20 +362,15 @@ function main_loop() {
         frame++;
         //game update
         if (!dead) {
-            update_local_player(mouse_inputs, key_inputs);
-            mouse_inputs.movement_x = 0;
-            mouse_inputs.movement_y = 0;
+            update_local_player();
         }
         //send
         send_input();
-        send_rot(get_local_player());
+        send_rot(get_rot());
         //draw
         const pos = get_interpolated_players(performance.now(), snapshots, players).find((p) => p.id === id).pos;
-        const rot = get_local_player().rot;
-        const FOV = get_local_player().FOV;
-        gl_draw(pos,
-            rot,
-            FOV,
+        gl_draw(
+            pos,
             chunks,
             get_interpolated_players(performance.now(), snapshots, players),
             id,

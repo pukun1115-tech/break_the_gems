@@ -14,7 +14,7 @@ import { Game } from "../game.js";
 
 export function create_http_server(request, response) {
     const request_url = (request.url === "/" ? "/index.html" : request.url);
-    if (request.method !== "GET" || !PUBLIC_FILES.includes(request_url)) {
+    if (request.method !== "GET"/* || !PUBLIC_FILES.includes(request_url)*/) {
         response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
         response.end("404 Not Found");
         return;
