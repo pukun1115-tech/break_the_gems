@@ -47,55 +47,52 @@ export class Bomb {
             this.is_exploded = true;
             explode_bomb(chunks, this.pos, changed_blocks);
         } else {
-            const n = 10;
-            for (let i = 0; i < n; i++) {
-                const c_x = check_bomb_chunk_collision(
-                    chunks,
-                    {
-                        x: this.pos.x + this.velocity.x * delta_time / n,
-                        y: this.pos.y,
-                        z: this.pos.z
-                    }
-                );
-
-                if (!c_x) {
-                    this.pos.x += this.velocity.x * delta_time / n;
+            const c_x = check_bomb_chunk_collision(
+                chunks,
+                {
+                    x: this.pos.x + this.velocity.x * delta_time,
+                    y: this.pos.y,
+                    z: this.pos.z
                 }
+            );
 
-                this.velocity.x = Math.max(0, this.velocity.x - 0.01);
-
-                const c_z = check_bomb_chunk_collision(
-                    chunks,
-                    {
-                        x: this.pos.x,
-                        y: this.pos.y,
-                        z: this.pos.z + this.velocity.z * delta_time / n
-                    }
-                );
-
-                if (!c_z) {
-                    this.pos.z += this.velocity.z * delta_time / n;
-                }
-
-                this.velocity.z = Math.max(0, this.velocity.z - 0.01);
-
-                const c_y = check_bomb_chunk_collision(
-                    chunks,
-                    {
-                        x: this.pos.x,
-                        y: this.pos.y + this.velocity.y * delta_time / n,
-                        z: this.pos.z
-                    }
-                );
-
-                if (c_y) {
-                    this.velocity.y = 0;
-                } else {
-                    this.pos.y += this.velocity.y * delta_time / n;
-                }
-
-                this.velocity.y -= GRAVITY * delta_time / n;
+            if (!c_x) {
+                this.pos.x += this.velocity.x * delta_time;
             }
+
+            this.velocity.x = Math.max(0, this.velocity.x - 0.01);
+
+            const c_z = check_bomb_chunk_collision(
+                chunks,
+                {
+                    x: this.pos.x,
+                    y: this.pos.y,
+                    z: this.pos.z + this.velocity.z * delta_time
+                }
+            );
+
+            if (!c_z) {
+                this.pos.z += this.velocity.z * delta_time;
+            }
+
+            this.velocity.z = Math.max(0, this.velocity.z - 0.01);
+
+            const c_y = check_bomb_chunk_collision(
+                chunks,
+                {
+                    x: this.pos.x,
+                    y: this.pos.y + this.velocity.y * delta_time,
+                    z: this.pos.z
+                }
+            );
+
+            if (c_y) {
+                this.velocity.y = 0;
+            } else {
+                this.pos.y += this.velocity.y * delta_time;
+            }
+
+            this.velocity.y -= GRAVITY * delta_time;
         }
     }
 }

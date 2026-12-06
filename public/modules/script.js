@@ -1,6 +1,9 @@
 import { MOUSE_SENSITIVITY } from "./config.js";
 import { Chunk, parse_chunk_key } from "./chunk.js";
-import { get_interpolated_players } from "./interpolate.js";
+import {
+    get_interpolated_bombs_array,
+    get_interpolated_players_array
+} from "./interpolate.js";
 import {
     gl,
     gl_draw,
@@ -24,7 +27,8 @@ let dead = false;
 let respawn_rem_time = 0;
 
 let players = new Map();
-const snapshots = [];
+const snapshots_player = [];
+const snapshots_bomb = [];
 let team_point = null;
 let frame = 0;
 let remaining_time = null;
@@ -116,13 +120,13 @@ socket.addEventListener("message", (event) => {
                 return [p.id, p];
             }));
 
-            snapshots.push({
+            snapshots_player.push({
                 received_at: performance.now(),
                 players: data.players
             });
 
-            while (snapshots.length > 6) {
-                snapshots.shift();
+            while (snapshots_player.length > 8) {
+                snapshots_player.shift();
             }
 
             for (const p of data.players) {
@@ -156,6 +160,16 @@ socket.addEventListener("message", (event) => {
 
         case "update_bombs": {
             bombs = data.bombs;
+
+            snapshots_bomb.push({
+                received_at: performance.now(),
+                bombs: data.bombs
+            });
+
+            while (snapshots_bomb.length > 8) {
+                snapshots_bomb.shift();
+            }
+
             break;
         }
 
@@ -381,14 +395,16 @@ function main_loop() {
         send_input();
         send_rot(get_rot());
         //draw
-        const pos = get_interpolated_players(performance.now(), snapshots, players).find((p) => p.id === id).pos;
+        const interpolated_players = get_interpolated_players_array(performance.now(), snapshots_player, players);
+        const interpolated_bombs = get_interpolated_bombs_array(performance.now(), snapshots_bomb, bombs);
+        const pos = interpolated_players.find((p) => p.id === id).pos;
         gl_draw(
             pos,
             chunks,
-            get_interpolated_players(performance.now(), snapshots, players),
+            interpolated_players,
             id,
             animation_frame,
-            bombs
+            interpolated_bombs
         );
         ui_draw(
             players.get(id).hp,
