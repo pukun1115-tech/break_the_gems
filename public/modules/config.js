@@ -22,7 +22,7 @@ export function scale_UV(coords) {
         return x / BLOCK_TEXTURE_SIZE;
     });
 }
-function createBlockUV({ top, bottom = top, front = top, back = front, right = back, left = right }) {
+function create_block_UV({ top, bottom = top, front = top, back = front, right = back, left = right }) {
     return {
         "top": scale_UV(top),
         "bottom": scale_UV(bottom),
@@ -43,8 +43,12 @@ export const BLOCK_TYPES = {
     6: "gray_dirt",
     7: "bomb"
 };
+
+/**
+ * @type {Record<string, { top: Array<number>, bottom: Array<number>, front: Array<number>, back: Array<number>, right: Array<number>, left: Array<number> }>}
+ */
 export const BLOCK_TEXTURECOORD = {
-    1: createBlockUV({
+    "1": create_block_UV({
         "top": [
             1, 7,
             7, 7,
@@ -52,7 +56,7 @@ export const BLOCK_TEXTURECOORD = {
             1, 1
         ]
     }),
-    2: createBlockUV({
+    "2": create_block_UV({
         "top": [
             9, 7,
             15, 7,
@@ -60,7 +64,7 @@ export const BLOCK_TEXTURECOORD = {
             9, 1
         ]
     }),
-    3: createBlockUV({
+    "3": create_block_UV({
         "top": [
             17, 7,
             23, 7,
@@ -68,7 +72,7 @@ export const BLOCK_TEXTURECOORD = {
             17, 1
         ]
     }),
-    4: createBlockUV({
+    "4": create_block_UV({
         "top": [
             25, 7,
             31, 7,
@@ -76,7 +80,7 @@ export const BLOCK_TEXTURECOORD = {
             25, 1
         ]
     }),
-    5: createBlockUV({
+    "5": create_block_UV({
         "top": [
             1, 15,
             7, 15,
@@ -84,7 +88,7 @@ export const BLOCK_TEXTURECOORD = {
             1, 9
         ]
     }),
-    6: createBlockUV({
+    "6": create_block_UV({
         "top": [
             9, 15,
             15, 15,
@@ -92,7 +96,7 @@ export const BLOCK_TEXTURECOORD = {
             9, 9
         ]
     }),
-    7: createBlockUV({
+    "7": create_block_UV({
         "top": [
             25, 15,
             31, 15,

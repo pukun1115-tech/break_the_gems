@@ -1,4 +1,5 @@
 //@ts-check
+
 import {
     TEXT_OPCODE,
     CLOSE_OPCODE,

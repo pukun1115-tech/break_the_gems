@@ -1,4 +1,5 @@
 //@ts-check
+
 import { Chunk, create_initial_chunks } from "./chunk.js";
 import { Bomb } from "./bomb.js";
 import { send_text_frame } from "./connection/socket.js";

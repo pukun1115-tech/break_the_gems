@@ -1,4 +1,5 @@
 //@ts-check
+
 import {
     vertex_shader_source,
     fragment_shader_source,

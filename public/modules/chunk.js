@@ -1,3 +1,5 @@
+//@ts-check
+
 import { create_ibo, create_vbo } from "./draw/gl/gl_functions.js";
 import {
     CHUNK_SIZE_X,
@@ -29,6 +31,10 @@ export function parse_chunk_key(key) {
 }
 
 export class Chunk {
+    /**
+     * @param {number} x
+     * @param {number} z
+     */
     constructor(x, z) {
         this.x = x * CHUNK_SIZE_X;
         this.z = z * CHUNK_SIZE_Z;
@@ -43,6 +49,9 @@ export class Chunk {
         this.stage_vbo = null;
     }
 
+    /**
+     * @param {Array<Array<Array<{ type: number, stage: number }>>> | null} map
+     */
     set_map(map) {
         this.map = map;
     }
@@ -70,6 +79,9 @@ export class Chunk {
      */
     generate_mesh(gl) {
         this.delete_buffer(gl);
+        if (this.map === null) {
+            return;
+        }
         this.index_count = 0;
         let index_offset = 0;
         let pos = [];
@@ -256,7 +268,16 @@ export class Chunk {
         }
     }
 
+    /**
+     * @param {number} x
+     * @param {number} y
+     * @param {number} z
+     */
     isAir(x, y, z) {
+        if (this.map === null) {
+            return true;
+        }
+
         if (x < 0 || y < 0 || z < 0 || x >= CHUNK_SIZE_X || y >= CHUNK_SIZE_Y || z >= CHUNK_SIZE_Z) {
             return true;
         }
