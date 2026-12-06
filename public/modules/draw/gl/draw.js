@@ -40,6 +40,7 @@ import {
 } from "../../config.js";
 import { draw_chunks } from "./chunks.js";
 import { draw_players } from "./players.js";
+import { draw_bombs } from "./bombs.js";
 
 /** @import { Vec3, ID } from "../../types.js" */
 /** @import { Chunk } from "../../chunk.js" */
@@ -155,13 +156,21 @@ const v_matrix = Mat4.identity(Mat4.create());
 const p_matrix = Mat4.identity(Mat4.create());
 
 /**
- * @param {Vec3} pos 
- * @param {Map<string, Chunk>} chunks 
- * @param {Array<{ id: ID, pos: Vec3, rot: Vec3, team: "red" | "blue", dead: boolean, crouch: boolean}>} players 
- * @param {ID} id 
- * @param {Map<id, { walking: number | -1, hit: number | -1}>} animation_time 
+ * @param {Vec3} pos
+ * @param {Map<string, Chunk>} chunks
+ * @param {Array<{ id: ID, pos: Vec3, rot: Vec3, team: "red" | "blue", dead: boolean, crouch: boolean}>} players
+ * @param {ID} id
+ * @param {Map<id, { walking: number | -1, hit: number | -1}>} animation_time
+ * @param {Array<{ pos: Vec3 }>} bombs
  */
-export function gl_draw(pos, chunks, players, id, animation_time) {
+export function gl_draw(
+    pos,
+    chunks,
+    players,
+    id,
+    animation_time,
+    bombs
+) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
     Mat4.identity(v_matrix);
@@ -229,5 +238,24 @@ export function gl_draw(pos, chunks, players, id, animation_time) {
         players,
         id,
         animation_time
+    );
+
+    draw_bombs(
+        gl,
+        attribute_locations,
+        attribute_strides,
+        uniform_locations,
+        block_texture,
+        {
+            cube_ibo,
+            cube_position_vbo,
+            cube_color_vbo_white,
+            cube_stage_vbo_4,
+            cube_stage_vbo_8,
+            bomb_texture_coord_vbo
+        },
+        v_matrix,
+        p_matrix,
+        bombs
     );
 }

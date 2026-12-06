@@ -1,6 +1,6 @@
 //@ts-check
 
-import { Chunk, create_initial_chunks } from "./chunk.js";
+import { Chunk, create_initial_chunks, parse_chunk_key } from "./chunk.js";
 import { Bomb } from "./bomb.js";
 import { send_text_frame } from "./connection/socket.js";
 import {
@@ -28,11 +28,12 @@ import {
     SUPER_BREAK_COOLDOWN,
     RESPAWN_COOLDOWN,
     BOMB_COOLDOWN,
+    CHUNK_SIZE_X,
+    CHUNK_SIZE_Z,
 } from "./config.js";
 import { check_player_chunk_collision, is_on_ground } from "./collision.js";
 import { deg2rad } from "./rotation.js";
 import { find_target, break_block, place_block } from "./break_place_block.js";
-import { explode_bomb } from "./bomb.js";
 
 /** @import { WebSocket, Vec3, Block, ID, Player, PlayerInput, PlayerState } from "./types.js" */
 
@@ -421,7 +422,18 @@ export class Game {
                 (target.block.type !== 3 && target.block.type !== 5)
             ) {
                 if (target.block.type === 7) {
-                    explode_bomb(Game.chunks, target.chunk_key, target.pos, changed_blocks);
+                    //add bomb
+                    const result = break_block(target.chunk_key, target.pos, Game.chunks, 8);
+                    if (result !== null) {
+                        changed_blocks.push({ key: result.chunk_key, pos: result.pos, block: result.block });
+                    }
+
+                    const { x: cx, z: cz } = parse_chunk_key(target.chunk_key);
+                    const wx = cx * CHUNK_SIZE_X + target.pos.x;
+                    const wz = cz * CHUNK_SIZE_Z + target.pos.z;
+
+                    const b = new Bomb({ x: wx, y: target.pos.y, z: wz }, Game.frame);
+                    Game.bombs.add(b);
                 } else {
                     const result = break_block(target.chunk_key, target.pos, Game.chunks, 1);
                     if (result !== null) {
@@ -541,10 +553,14 @@ export class Game {
 
     /**
      * @param {number} delta_time
+     * @param {Array<{ key: string, pos: Vec3, block: Block }>} changed_blocks
      */
-    static update_bombs(delta_time) {
+    static update_bombs(delta_time, changed_blocks) {
         for (const bomb of Game.bombs) {
-            bomb.update(Game.frame, delta_time, Game.chunks);
+            bomb.update(Game.frame, delta_time, Game.chunks, changed_blocks);
+            if (bomb.is_exploded) {
+                Game.bombs.delete(bomb);
+            }
         }
     }
 
@@ -655,7 +671,7 @@ export class Game {
     static update() {
         const delta_time = 1 / SERVER_FPS;
         /** @type {Array<{ key: string, pos: Vec3, block: Block }>} */
-        let changed_blocks = [];
+        const changed_blocks = [];
         Game.tick();
         for (const id of Game.ids_by_socket.values()) {
             const player = Game.players.get(id);
@@ -718,7 +734,7 @@ export class Game {
         Game.update_super_break(changed_blocks);
 
         //bombs
-        Game.update_bombs(delta_time);
+        Game.update_bombs(delta_time, changed_blocks);
 
         //respawning
         Game.update_the_dead();
@@ -726,6 +742,7 @@ export class Game {
         //match finish?
         Game.check_match_state();
 
+        //send players
         const s_players = structuredClone(Game.players);
         for (const id of s_players.keys()) {
             const p = s_players.get(id);
@@ -740,6 +757,17 @@ export class Game {
         Game.broadcast(JSON.stringify({
             type: "update_players",
             players: Array.from(s_players.values())
+        }));
+
+        //send bombs
+        const s_bombs = [];
+        for (const b of Game.bombs) {
+            s_bombs.push({ id: b.id, pos: b.pos });
+        }
+
+        Game.broadcast(JSON.stringify({
+            type: "update_bombs",
+            bombs: s_bombs
         }));
 
         if (changed_blocks.length !== 0) {

@@ -18,8 +18,7 @@ const mvp_matrix = Mat4.identity(Mat4.create());
  * @param {Record<string, WebGLBuffer>} webgl_buffer_objects
  * @param {Float32Array} v_matrix
  * @param {Float32Array} p_matrix
- * @param {Array<{ pos: Vec3, placed_time: number }>} bombs
- * @param {number} now
+ * @param {Array<{ pos: Vec3 }>} bombs
  */
 export function draw_bombs(
     gl,
@@ -30,8 +29,7 @@ export function draw_bombs(
     webgl_buffer_objects,
     v_matrix,
     p_matrix,
-    bombs,
-    now
+    bombs
 ) {
     const {
         cube_ibo,
@@ -54,18 +52,12 @@ export function draw_bombs(
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, cube_ibo);
 
     for (const b of bombs) {
-        if (((now - b.placed_time) % 60) > 30) {
-            set_attribute(gl, {
-                "stage": cube_stage_vbo_8
-            }, attribute_locations, attribute_strides);
-        } else {
-            set_attribute(gl, {
-                "stage": cube_stage_vbo_4
-            }, attribute_locations, attribute_strides);
-        }
+        set_attribute(gl, {
+            "stage": cube_stage_vbo_8
+        }, attribute_locations, attribute_strides);
 
         Mat4.identity(m_matrix);
-        Mat4.translate(m_matrix, m_matrix, b.pos.x, b.pos.y, b.pos.z);
+        Mat4.translate(m_matrix, m_matrix, b.pos.x + 0.5, b.pos.y + 0.5, b.pos.z + 0.5);
 
         Mat4.multiply(mvp_matrix, p_matrix, v_matrix);
         Mat4.multiply(mvp_matrix, mvp_matrix, m_matrix);

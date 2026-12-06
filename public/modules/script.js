@@ -1,6 +1,6 @@
 import { MOUSE_SENSITIVITY } from "./config.js";
 import { Chunk, parse_chunk_key } from "./chunk.js";
-import { get_interpolated_players } from "./player.js";
+import { get_interpolated_players } from "./interpolate.js";
 import {
     gl,
     gl_draw,
@@ -33,6 +33,8 @@ let animation_frame = new Map();
 
 let is_match_finished = false;
 let winner = null;
+
+let bombs = [];
 
 /** @type {Map<string, Chunk>} */
 let chunks = new Map();
@@ -149,6 +151,11 @@ socket.addEventListener("message", (event) => {
                     animation.hit = -1;
                 }
             }
+            break;
+        }
+
+        case "update_bombs": {
+            bombs = data.bombs;
             break;
         }
 
@@ -380,7 +387,8 @@ function main_loop() {
             chunks,
             get_interpolated_players(performance.now(), snapshots, players),
             id,
-            animation_frame
+            animation_frame,
+            bombs
         );
         ui_draw(
             players.get(id).hp,

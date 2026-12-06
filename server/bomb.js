@@ -1,3 +1,5 @@
+//@ts-check
+
 import {
     BOMB_DISTANCE,
     BOMB_FUSE_TIME,
@@ -12,83 +14,101 @@ import { check_bomb_chunk_collision } from "./collision.js";
 /** @import { Vec3, Block } from "./types.js" */
 /** @import { Chunk } from "./chunk.js" */
 
+let bomb_id = 0;
 
 export class Bomb {
+    /**
+     * @param {Vec3} pos
+     * @param {number} frame
+     */
     constructor(pos, frame) {
+        this.id = bomb_id;
+        bomb_id++;
+
         pos = structuredClone(pos);
         this.pos = pos;
         this.velocity = {
-            x: 0,
-            y: 1,
-            z: 0
+            x: ((Math.random() * 2) - 1) * 0.5,
+            y: 4,
+            z: ((Math.random() * 2) - 1) * 0.5
         };
-        this.t = frame;
+        this.placed_time = frame;
+        this.is_exploded = false;
     }
 
     /**
      * @param {number} frame
      * @param {number} delta_time
      * @param {Map<string, Chunk>} chunks
+     * @param {Array<{ key: string, pos: Vec3, block: Block }>} changed_blocks
      */
-    update(frame, delta_time, chunks) {
-        if (frame >= this.t + BOMB_FUSE_TIME) {
-            //
+    update(frame, delta_time, chunks, changed_blocks) {
+        if (frame >= this.placed_time + BOMB_FUSE_TIME) {
+            this.is_exploded = true;
+            explode_bomb(chunks, this.pos, changed_blocks);
         } else {
-            const c_x = check_bomb_chunk_collision(
-                chunks,
-                {
-                    x: this.pos.x + this.velocity.x * delta_time,
-                    y: this.pos.y,
-                    z: this.pos.z
-                }
-            );
-            
-            if (!c_x) {
-                this.pos.x += this.velocity.x * delta_time;
-            }
-            
-            const c_z = check_bomb_chunk_collision(
-                chunks,
-                {
-                    x: this.pos.x,
-                    y: this.pos.y,
-                    z: this.pos.z + this.velocity.z * delta_time
-                }
-            );
-            
-            if (!c_z) {
-                this.pos.z += this.velocity.z * delta_time;
-            }
+            const n = 10;
+            for (let i = 0; i < n; i++) {
+                const c_x = check_bomb_chunk_collision(
+                    chunks,
+                    {
+                        x: this.pos.x + this.velocity.x * delta_time / n,
+                        y: this.pos.y,
+                        z: this.pos.z
+                    }
+                );
 
-            const c_y = check_bomb_chunk_collision(
-                chunks,
-                {
-                    x: this.pos.x,
-                    y: this.pos.y + this.velocity.y * delta_time,
-                    z: this.pos.z
+                if (!c_x) {
+                    this.pos.x += this.velocity.x * delta_time / n;
                 }
-            );
-                
-            if (!c_y) {
-                this.pos.y += this.velocity.y * delta_time;
-            }
 
-            this.velocity.y -= GRAVITY * delta_time;
+                this.velocity.x = Math.max(0, this.velocity.x - 0.01);
+
+                const c_z = check_bomb_chunk_collision(
+                    chunks,
+                    {
+                        x: this.pos.x,
+                        y: this.pos.y,
+                        z: this.pos.z + this.velocity.z * delta_time / n
+                    }
+                );
+
+                if (!c_z) {
+                    this.pos.z += this.velocity.z * delta_time / n;
+                }
+
+                this.velocity.z = Math.max(0, this.velocity.z - 0.01);
+
+                const c_y = check_bomb_chunk_collision(
+                    chunks,
+                    {
+                        x: this.pos.x,
+                        y: this.pos.y + this.velocity.y * delta_time / n,
+                        z: this.pos.z
+                    }
+                );
+
+                if (c_y) {
+                    this.velocity.y = 0;
+                } else {
+                    this.pos.y += this.velocity.y * delta_time / n;
+                }
+
+                this.velocity.y -= GRAVITY * delta_time / n;
+            }
         }
     }
 }
 
 /**
- * @param{Map<string, Chunk>>} chunks
- * @param {string} chunk_key
- * @param {Vec3} local_pos
+ * @param {Map<string, Chunk>} chunks
+ * @param {Vec3} bomb_pos
  * @param {Array<{ key: string, pos: Vec3, block: Block }>} changed_blocks
  */
-export function explode_bomb(chunks, chunk_key, bomb_pos, changed_blocks) {
-    const { x: lcx, z: lcz } = parse_chunk_key(chunk_key);
-    const wx = bomb_pos.x + lcx * CHUNK_SIZE_X;
+function explode_bomb(chunks, bomb_pos, changed_blocks) {
+    const wx = bomb_pos.x;
     const wy = bomb_pos.y;
-    const wz = bomb_pos.z + lcz * CHUNK_SIZE_Z;
+    const wz = bomb_pos.z;
 
     for (let x = Math.floor(wx - BOMB_DISTANCE); x <= Math.ceil(wx + BOMB_DISTANCE); x++) {
         const dx = x - wx;
@@ -99,7 +119,7 @@ export function explode_bomb(chunks, chunk_key, bomb_pos, changed_blocks) {
             }
             for (let z = Math.floor(wz - BOMB_DISTANCE); z <= Math.ceil(wz + BOMB_DISTANCE); z++) {
                 const dz = z - wz;
-                
+
                 const dist = dx * dx + dy * dy + dz * dz;
 
                 if (dist <= BOMB_DISTANCE * BOMB_DISTANCE) {
@@ -111,7 +131,7 @@ export function explode_bomb(chunks, chunk_key, bomb_pos, changed_blocks) {
                     if (target === undefined) {
                         continue;
                     }
-                    
+
                     const lx = x - cx * CHUNK_SIZE_X;
                     const lz = z - cz * CHUNK_SIZE_Z;
                     if (
