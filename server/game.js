@@ -42,7 +42,7 @@ export class Game {
     static wait_remaining_time = 0;
     static is_match_finished = false;
 
-    /** @type {Map<ID, Player} */
+    /** @type {Map<ID, Player>} */
     static players = new Map();
 
     /** @type {Map<ID, PlayerInput>} */
