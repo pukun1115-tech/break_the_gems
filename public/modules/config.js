@@ -1,3 +1,5 @@
+//@ts-checks
+
 export const SERVER_FPS = 20;
 
 export const CHUNK_SIZE_X = 16;
@@ -22,6 +24,7 @@ export function scale_UV(coords) {
         return x / BLOCK_TEXTURE_SIZE;
     });
 }
+
 function create_block_UV({ top, bottom = top, front = top, back = front, right = back, left = right }) {
     return {
         "top": scale_UV(top),
@@ -31,6 +34,20 @@ function create_block_UV({ top, bottom = top, front = top, back = front, right =
         "right": scale_UV(right),
         "left": scale_UV(left)
     };
+}
+
+/**
+ * @param {string} type
+ */
+function create_cube_texture_coord_array(type) {
+    const result = [];
+    result.push(...BLOCK_TEXTURECOORD[type]["front"]);
+    result.push(...BLOCK_TEXTURECOORD[type]["back"]);
+    result.push(...BLOCK_TEXTURECOORD[type]["right"]);
+    result.push(...BLOCK_TEXTURECOORD[type]["left"]);
+    result.push(...BLOCK_TEXTURECOORD[type]["top"]);
+    result.push(...BLOCK_TEXTURECOORD[type]["bottom"]);
+    return structuredClone(result);
 }
 
 export const BLOCK_TYPES = {
@@ -111,3 +128,5 @@ export const BLOCK_TEXTURECOORD = {
         ]
     })
 };
+
+export const bomb_texture_coord = create_cube_texture_coord_array("7");

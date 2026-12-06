@@ -1,3 +1,12 @@
+//@ts-check
+
+//front
+//back
+//right
+//left
+//top
+//bottom
+
 export const cube_mesh_index_count = 36;
 
 export const cube_mesh_index = new Uint16Array([
