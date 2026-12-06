@@ -1,3 +1,4 @@
+//@ts-check
 import { Chunk, create_initial_chunks } from "./chunk.js";
 import { Bomb } from "./bomb.js";
 import { send_text_frame } from "./connection/socket.js";
@@ -61,7 +62,7 @@ export class Game {
     static super_break = new Set();
 
     /** @type {Map<ID, number>} */
-    static the_dead = new Map();
+    static time_of_death = new Map();
 
     /** @type {{ red: number, blue: number }} */
     static player_count = {
@@ -96,7 +97,7 @@ export class Game {
 
             const id = t.charAt(0).toUpperCase() + t.slice(1);
 
-            if (!Game.ids_by_socket.has(id)) {
+            if (!Game.sockets_by_id.has(id)) {
                 return id;
             }
         }
@@ -179,7 +180,7 @@ export class Game {
 
         send_text_frame(socket, JSON.stringify({
             type: "set_rot",
-            r: Game.players.get(id).rot
+            r: Game.players.get(id)?.rot ?? { x: 0, y: 0, z: 0 }
         }));
 
         Game.broadcast(JSON.stringify({ type: "player_joined", id: id }));
@@ -201,7 +202,7 @@ export class Game {
         Game.player_inputs.delete(id);
         Game.players_states.delete(id);
 
-        Game.the_dead.delete(id);
+        Game.time_of_death.delete(id);
 
         Game.broadcast(JSON.stringify({ type: "player_left", id: id }));
 
@@ -226,10 +227,13 @@ export class Game {
         p.hp = Math.max(Math.min(p.hp + amount, 100), 0);
         if (p.hp === 0) {
             p.dead = true;
-            send_text_frame(Game.sockets_by_id.get(id), JSON.stringify({
-                type: "died"
-            }));
-            Game.the_dead.set(id, Game.frame);
+            const socket = Game.sockets_by_id.get(id);
+            if (socket !== undefined) {
+                send_text_frame(socket, JSON.stringify({
+                    type: "died"
+                }));
+            }
+            Game.time_of_death.set(id, Game.frame);
         }
     }
 
@@ -365,7 +369,7 @@ export class Game {
 
     /**
      * @param {Player} player
-     * @param {Record<string, boolean>} input
+     * @param {PlayerInput} input
      */
     static update_player_animation(player, input) {
         player.animation.walking = (
@@ -385,6 +389,9 @@ export class Game {
      */
     static update_player_mouse_click_left(player, state, changed_blocks) {
         const socket = Game.sockets_by_id.get(player.id);
+        if (socket === undefined) {
+            return;
+        }
 
         const can_break = (state.break_time + BREAK_COOLDOWN <= Game.frame);
         const can_break_gem = (state.break_gem_time + BREAK_GEM_COOLDOWN <= Game.frame);
@@ -479,6 +486,9 @@ export class Game {
                     Game.super_break.delete(s);
                     break;
                 }
+                if (target.type === "hit") {
+                    continue;
+                }
 
                 if (
                     (target.block.type === 1 || target.block.type === 3 || target.block.type === 5)
@@ -496,30 +506,44 @@ export class Game {
     }
 
     static update_the_dead() {
-        for (const id of Game.the_dead.keys()) {
-            if (Game.the_dead.get(id) + RESPAWN_COOLDOWN <= Game.frame) {
-                Game.set_initial_player(id, Game.players.get(id).team);
-                Game.the_dead.delete(id);
+        for (const id of Game.time_of_death.keys()) {
+            const player = Game.players.get(id);
+            const socket = Game.sockets_by_id.get(id);
+            const time_of_death = Game.time_of_death.get(id);
+            if (
+                player === undefined ||
+                socket === undefined ||
+                time_of_death === undefined
+            ) {
+                continue;
+            }
 
-                send_text_frame(Game.sockets_by_id.get(id), JSON.stringify({
+            if (time_of_death + RESPAWN_COOLDOWN <= Game.frame) {
+                Game.set_initial_player(id, player.team);
+                Game.time_of_death.delete(id);
+
+                send_text_frame(socket, JSON.stringify({
                     type: "set_rot",
-                    r: Game.players.get(id).rot
+                    r: player.rot
                 }));
-                send_text_frame(Game.sockets_by_id.get(id), JSON.stringify({
+                send_text_frame(socket, JSON.stringify({
                     type: "respawn"
                 }));
-            } else if ((Game.frame - Game.the_dead.get(id)) % SERVER_FPS === 0) {
-                send_text_frame(Game.sockets_by_id.get(id), JSON.stringify({
+            } else if ((Game.frame - time_of_death) % SERVER_FPS === 0) {
+                send_text_frame(socket, JSON.stringify({
                     type: "up_rt",
-                    t: (RESPAWN_COOLDOWN - (Game.frame - Game.the_dead.get(id))) / SERVER_FPS
+                    t: (RESPAWN_COOLDOWN - (Game.frame - time_of_death)) / SERVER_FPS
                 }));
             }
         }
     }
 
+    /**
+     * @param {number} delta_time
+     */
     static update_bombs(delta_time) {
         for (const bomb of Game.bombs) {
-            bomb.update(Game.frame, delta_time);
+            bomb.update(Game.frame, delta_time, Game.chunks);
         }
     }
 
@@ -575,6 +599,9 @@ export class Game {
                 Game.player_inputs.clear();
                 for (const id of Game.ids_by_socket.values()) {
                     const socket = Game.sockets_by_id.get(id);
+                    if (socket === undefined) {
+                        continue;
+                    }
 
                     const c = Game.player_count;
                     const team = (c.red === c.blue ? (Math.random() > 0.5 ? "red" : "blue") : (c.red > c.blue ? "blue" : "red"));
@@ -586,7 +613,7 @@ export class Game {
 
                     send_text_frame(socket, JSON.stringify({
                         type: "set_rot",
-                        r: Game.players.get(id).rot
+                        r: Game.players.get(id)?.rot ?? { x: 0, y: 0, z: 0 }
                     }));
                 }
                 //update playersはupdate()の最後に
@@ -701,6 +728,9 @@ export class Game {
         const s_players = structuredClone(Game.players);
         for (const id of s_players.keys()) {
             const p = s_players.get(id);
+            if (p === undefined) {
+                continue;
+            }
             p.pos.x = Math.floor(p.pos.x * 100) / 100;
             p.pos.y = Math.floor(p.pos.y * 100) / 100;
             p.pos.z = Math.floor(p.pos.z * 100) / 100;
@@ -800,9 +830,12 @@ export class Game {
                 socket.destroy();
                 return;
             }
-            Game.players.get(id).rot.x = (Number.isFinite(message.rot.x) ? message.rot.x : 0);
-            Game.players.get(id).rot.y = (Number.isFinite(message.rot.y) ? message.rot.y : 0);
-            Game.players.get(id).rot.z = (Number.isFinite(message.rot.z) ? message.rot.z : 0);
+            const player = Game.players.get(id);
+            if (player !== undefined) {
+                player.rot.x = (Number.isFinite(message.rot.x) ? message.rot.x : 0);
+                player.rot.y = (Number.isFinite(message.rot.y) ? message.rot.y : 0);
+                player.rot.z = (Number.isFinite(message.rot.z) ? message.rot.z : 0);
+            }
         } else {
             console.log("invalid message: unknown message type");
             console.log("message: ", message);

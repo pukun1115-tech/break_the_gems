@@ -45,7 +45,7 @@ export const CLOSE_OPCODE = 0b1000;
 export const PING_OPCODE = 0b1001;
 export const PONG_OPCODE = 0b1010;
 
-export const MAX_BUFFER_SIZE = 512 * 512;
+export const MAX_BUFFER_SIZE = 1024 * 1024;
 
 //Game
 export const MAX_PLAYERS = 6;

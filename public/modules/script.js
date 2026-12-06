@@ -211,7 +211,7 @@ socket.addEventListener("message", (event) => {
 
         case "set_chunks": {
             for (const key of chunks.keys()) {
-                chunks.get(key).delete_buffer();
+                chunks.get(key).delete_buffer(gl);
             }
             chunks.clear();
 

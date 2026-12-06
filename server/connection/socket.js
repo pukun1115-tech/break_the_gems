@@ -1,3 +1,4 @@
+//@ts-check
 import {
     TEXT_OPCODE,
     CLOSE_OPCODE,
@@ -5,9 +6,9 @@ import {
     PONG_OPCODE,
     MAX_BUFFER_SIZE
 } from "../config.js";
+import { Game } from "../game.js";
 
 /** @import { WebSocket } from "../types.js" */
-/** @import { Game } from "../game.js" */
 
 
 /**
@@ -250,10 +251,9 @@ export function extract_frame(buffer) {
 /**
  * @param {WebSocket} socket
  * @param {Buffer} buffer
- * @param {Game} game
  * @returns {Buffer | null}
  */
-export function handle_received_buffer(socket, buffer, game) {
+export function handle_received_buffer(socket, buffer) {
     if (buffer.length > MAX_BUFFER_SIZE) {
         socket.destroy();
         return null;
@@ -294,7 +294,7 @@ export function handle_received_buffer(socket, buffer, game) {
                 return null;
             }
 
-            game.handle_received_text(socket, text);
+            Game.handle_received_text(socket, text);
         }
     }
 
