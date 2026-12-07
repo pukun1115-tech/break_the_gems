@@ -39,7 +39,7 @@ export function find_target(chunks, t, team, players, break_max_distance, attack
         const ray_z = t.pos.z + direction.z * distance;
 
         if (distance <= attack_max_distance && players !== null) {
-            const hit_p_id = check_point_player_collision(ray_x, ray_y, ray_z, players, team);
+            const hit_p_id = check_point_player_collision({ x: ray_x, y: ray_y, z: ray_z }, players, team);
             if (hit_p_id !== null) {
                 return {
                     type: "hit",
@@ -211,7 +211,7 @@ export function place_block(chunks, players, player, type) {
                     continue;
                 }
 
-                if (check_player_chunk_collision(chunks, p.pos.x, p.pos.y, p.pos.z, p.crouch) !== null) {
+                if (check_player_chunk_collision(chunks, p.pos, p.crouch) !== null) {
                     place_chunk.map[place_local_x][place_local_y][place_local_z] = { type: 0, stage: 0 };
                     hit = true;
                     break;

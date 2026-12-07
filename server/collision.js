@@ -1,3 +1,5 @@
+//@ts-check
+
 import {
     CHUNK_SIZE_X,
     CHUNK_SIZE_Y,
@@ -28,7 +30,7 @@ export function check_AABB_collision(s, t) {
         y: s.pos[1],
         z: s.pos[2]
     };
-    
+
     const t_max = {
         x: t.pos[0] + t.scale[0],
         y: t.pos[1] + t.scale[1],
@@ -49,9 +51,7 @@ export function check_AABB_collision(s, t) {
 
 /**
  * @param {Map<string, Chunk>} chunks
- * @param {number} px
- * @param {number} py
- * @param {number} pz
+ * @param {Vec3} pos
  * @param {boolean} crouch
  * @returns {{
  *     max_x: number,
@@ -62,16 +62,16 @@ export function check_AABB_collision(s, t) {
  *     min_y: number,
  * } | null}
  */
-export function check_player_chunk_collision(chunks, px, py, pz, crouch) {
-    const p_max_x = px + PLAYER_HIT_X / 2;
-    const p_min_x = px - PLAYER_HIT_X / 2;
-    
-    const p_min_y = py;
+export function check_player_chunk_collision(chunks, pos, crouch) {
+    const p_max_x = pos.x + PLAYER_HIT_X / 2;
+    const p_min_x = pos.x - PLAYER_HIT_X / 2;
+
+    const p_min_y = pos.y;
     const p_height = (!crouch ? PLAYER_HIT_Y : PLAYER_HIT_Y_CROUCH);
-    
-    const p_max_z = pz + PLAYER_HIT_Z / 2;
-    const p_min_z = pz - PLAYER_HIT_Z / 2;
-    
+
+    const p_max_z = pos.z + PLAYER_HIT_Z / 2;
+    const p_min_z = pos.z - PLAYER_HIT_Z / 2;
+
     for (const c of chunks.values()) {
         if (
             c.x > p_max_x ||
@@ -110,61 +110,59 @@ export function check_player_chunk_collision(chunks, px, py, pz, crouch) {
             }
         }
     }
-    
-    return null;
-}
 
-/**
- * @param {Map<string, Chunk>} chunks
- * @param {number} px
- * @param {number} py
- * @param {number} pz
- * @param {boolean} crouch
- * @returns {boolean}
- */
-export function is_on_ground(chunks, px, py, pz, crouch) {
-    return (check_player_chunk_collision(
-        chunks,
-        px,
-        py - 0.01,
-        pz,
-        crouch
-    ) !== null);
-}
-
-/**
- * @param {number} px
- * @param {number} py
- * @param {number} pz
- * @param {Map<ID, Player>} players
- * @param {"red" | "blue"} team
- * @returns {ID | null}
- */
-export function check_point_player_collision(px, py, pz, players, team) {
-    for (const p of players.values()) {
-        if (p.team === team || p.dead) {
-            continue;
-        }
-
-        if (
-            px >= p.pos.x - PLAYER_HIT_X / 2 &&
-            px <= p.pos.x + PLAYER_HIT_X / 2 &&
-            py >= p.pos.y &&
-            py <= p.pos.y + (p.crouch ? PLAYER_HIT_Y_CROUCH : PLAYER_HIT_Y) &&
-            pz >= p.pos.z - PLAYER_HIT_Z / 2 &&
-            pz <= p.pos.z + PLAYER_HIT_Z / 2
-        ) {
-            return p.id;
-        }
-    }
-    
     return null;
 }
 
 /**
  * @param {Map<string, Chunk>} chunks
  * @param {Vec3} pos
- * @returns{{
+ * @param {boolean} crouch
+ * @returns {boolean}
+ */
+export function is_on_ground(chunks, pos, crouch) {
+    return (check_player_chunk_collision(
+        chunks,
+        {
+            x: pos.x,
+            y: pos.y - 0.01,
+            z: pos.z
+        },
+        crouch
+    ) !== null);
+}
+
+/**
+ * @param {Vec3} pos
+ * @param {Map<ID, Player>} players
+ * @param {"red" | "blue"} team
+ * @returns {ID | null}
+ */
+export function check_point_player_collision(pos, players, team) {
+    for (const p of players.values()) {
+        if (p.team === team || p.dead) {
+            continue;
+        }
+
+        if (
+            pos.x >= p.pos.x - PLAYER_HIT_X / 2 &&
+            pos.x <= p.pos.x + PLAYER_HIT_X / 2 &&
+            pos.y >= p.pos.y &&
+            pos.y <= p.pos.y + (p.crouch ? PLAYER_HIT_Y_CROUCH : PLAYER_HIT_Y) &&
+            pos.z >= p.pos.z - PLAYER_HIT_Z / 2 &&
+            pos.z <= p.pos.z + PLAYER_HIT_Z / 2
+        ) {
+            return p.id;
+        }
+    }
+
+    return null;
+}
+
+/**
+ * @param {Map<string, Chunk>} chunks
+ * @param {Vec3} pos
+ * @returns {{
  *     max_x: number,
  *     min_x: number,
  *     max_z: number,
@@ -181,7 +179,7 @@ export function check_bomb_chunk_collision(chunks, pos) {
 
     const bomb_max_z = pos.z + 1;
     const bomb_min_z = pos.z;
-    
+
     for (const c of chunks.values()) {
         if (
             c.x > bomb_max_x ||
@@ -201,10 +199,10 @@ export function check_bomb_chunk_collision(chunks, pos) {
 
                     const block_max_x = x + 1 + c.x;
                     const block_min_x = x + c.x;
-                    
+
                     const block_max_z = z + 1 + c.z;
                     const block_min_z = z + c.z;
-                    
+
                     const block_max_y = y + 1;
                     const block_min_y = y;
 

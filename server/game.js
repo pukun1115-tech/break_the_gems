@@ -272,9 +272,11 @@ export class Game {
 
             const collision_x = check_player_chunk_collision(
                 Game.chunks,
-                next_x,
-                player.pos.y,
-                player.pos.z,
+                {
+                    x: next_x,
+                    y: player.pos.y,
+                    z: player.pos.z
+                },
                 player.crouch
             );
 
@@ -290,9 +292,11 @@ export class Game {
 
             const collision_z = check_player_chunk_collision(
                 Game.chunks,
-                player.pos.x,
-                player.pos.y,
-                next_z,
+                {
+                    x: player.pos.x,
+                    y: player.pos.y,
+                    z: next_z
+                },
                 player.crouch
             );
 
@@ -319,9 +323,7 @@ export class Game {
             if (
                 check_player_chunk_collision(
                     Game.chunks,
-                    player.pos.x,
-                    player.pos.y,
-                    player.pos.z,
+                    player.pos,
                     false
                 ) === null
             ) {
@@ -333,7 +335,7 @@ export class Game {
 
         state.velocity_y -= GRAVITY * delta_time;
 
-        if (is_on_ground(Game.chunks, player.pos.x, player.pos.y, player.pos.z, player.crouch)) {
+        if (is_on_ground(Game.chunks, player.pos, player.crouch)) {
             state.velocity_y = 0;
 
             if (input.key_inputs["Space"] === 1) {
@@ -349,9 +351,11 @@ export class Game {
 
             const collision_y = check_player_chunk_collision(
                 Game.chunks,
-                player.pos.x,
-                player.pos.y + step,
-                player.pos.z,
+                {
+                    x: player.pos.x,
+                    y: player.pos.y + step,
+                    z: player.pos.z
+                },
                 player.crouch
             );
 
