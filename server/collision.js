@@ -66,8 +66,9 @@ export function check_player_chunk_collision(chunks, pos, crouch) {
     const p_max_x = pos.x + PLAYER_HIT_X / 2;
     const p_min_x = pos.x - PLAYER_HIT_X / 2;
 
-    const p_min_y = pos.y;
     const p_height = (!crouch ? PLAYER_HIT_Y : PLAYER_HIT_Y_CROUCH);
+    const p_min_y = pos.y;
+    const p_max_y = pos.y + p_height;
 
     const p_max_z = pos.z + PLAYER_HIT_Z / 2;
     const p_min_z = pos.z - PLAYER_HIT_Z / 2;
@@ -82,9 +83,15 @@ export function check_player_chunk_collision(chunks, pos, crouch) {
             continue;
         }
 
-        for (let x = 0; x < CHUNK_SIZE_X; x++) {
-            for (let y = 0; y < CHUNK_SIZE_Y; y++) {
-                for (let z = 0; z < CHUNK_SIZE_Z; z++) {
+        const local_max_x = Math.min(CHUNK_SIZE_X, Math.ceil(p_max_x - c.x));
+        const local_min_x = Math.max(0, Math.floor(p_min_x - c.x));
+        for (let x = local_min_x; x < local_max_x; x++) {
+            const local_max_y = Math.min(CHUNK_SIZE_Y, Math.ceil(p_max_y));
+            const local_min_y = Math.max(0, Math.floor(p_min_y));
+            for (let y = local_min_y; y < local_max_y; y++) {
+                const local_max_z = Math.min(CHUNK_SIZE_Z, Math.ceil(p_max_z - c.z));
+                const local_min_z = Math.max(0, Math.floor(p_min_z - c.z));
+                for (let z = local_min_z; z < local_max_z; z++) {
                     if (c.map[x][y][z].type === 0) {
                         continue;
                     }
@@ -175,6 +182,7 @@ export function check_bomb_chunk_collision(chunks, pos) {
     const bomb_max_x = pos.x + 1;
     const bomb_min_x = pos.x;
 
+    const bomb_max_y = pos.y + 1;
     const bomb_min_y = pos.y;
 
     const bomb_max_z = pos.z + 1;
@@ -190,9 +198,15 @@ export function check_bomb_chunk_collision(chunks, pos) {
             continue;
         }
 
-        for (let x = 0; x < CHUNK_SIZE_X; x++) {
-            for (let y = 0; y < CHUNK_SIZE_Y; y++) {
-                for (let z = 0; z < CHUNK_SIZE_Z; z++) {
+        const local_max_x = Math.min(CHUNK_SIZE_X, Math.ceil(bomb_max_x - c.x));
+        const local_min_x = Math.max(0, Math.floor(bomb_min_x - c.x));
+        for (let x = local_min_x; x < local_max_x; x++) {
+            const local_max_y = Math.min(CHUNK_SIZE_Y, Math.ceil(bomb_max_y));
+            const local_min_y = Math.max(0, Math.floor(bomb_min_y));
+            for (let y = local_min_y; y < local_max_y; y++) {
+                const local_max_z = Math.min(CHUNK_SIZE_Z, Math.ceil(bomb_max_z - c.z));
+                const local_min_z = Math.max(0, Math.floor(bomb_min_z - c.z));
+                for (let z = local_min_z; z < local_max_z; z++) {
                     if (c.map[x][y][z].type === 0) {
                         continue;
                     }
