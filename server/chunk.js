@@ -71,7 +71,7 @@ export function create_initial_chunks() {
     const chunks = new Map();
 
     const c00 = new Chunk(0, 0);
-    c00.fill_map(6);
+    c00.fill_map(7);
     for (let x = 0; x < CHUNK_SIZE_X; x++) {
         for (let y = 0; y < CHUNK_SIZE_Y; y++) {
             c00.set_block(1, 8, x, y, 0);
@@ -106,7 +106,7 @@ export function create_initial_chunks() {
     chunks.set(get_chunk_key(0, 0), c00);
 
     const c01 = new Chunk(0, 1);
-    c01.fill_map(6);
+    c01.fill_map(7);
     for (let x = 0; x < CHUNK_SIZE_X; x++) {
         for (let y = 0; y < CHUNK_SIZE_Y; y++) {
             c01.set_block(1, 8, x, y, CHUNK_SIZE_Z - 1);
@@ -126,7 +126,7 @@ export function create_initial_chunks() {
     chunks.set(get_chunk_key(0, 1), c01);
 
     const c10 = new Chunk(1, 0);
-    c10.fill_map(6);
+    c10.fill_map(7);
     for (let x = 0; x < CHUNK_SIZE_X; x++) {
         for (let y = 0; y < CHUNK_SIZE_Y; y++) {
             c10.set_block(1, 8, x, y, 0);
@@ -146,7 +146,7 @@ export function create_initial_chunks() {
     chunks.set(get_chunk_key(1, 0), c10);
 
     const c11 = new Chunk(1, 1);
-    c11.fill_map(6);
+    c11.fill_map(7);
     for (let x = 0; x < CHUNK_SIZE_X; x++) {
         for (let y = 0; y < CHUNK_SIZE_Y; y++) {
             c11.set_block(1, 8, x, y, CHUNK_SIZE_Z - 1);
