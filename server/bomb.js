@@ -1,8 +1,8 @@
 //@ts-check
 
 import {
+    SERVER_FPS,
     BOMB_DISTANCE,
-    BOMB_FUSE_TIME,
     GRAVITY,
     CHUNK_SIZE_X,
     CHUNK_SIZE_Y,
@@ -20,8 +20,9 @@ export class Bomb {
     /**
      * @param {Vec3} pos
      * @param {number} frame
+     * @param {number} fuse_time
      */
-    constructor(pos, frame) {
+    constructor(pos, frame, fuse_time) {
         this.id = bomb_id;
         bomb_id++;
 
@@ -33,6 +34,7 @@ export class Bomb {
             z: ((Math.random() * 2) - 1) * 0.5
         };
         this.placed_time = frame;
+        this.fuse_time = fuse_time;
         this.is_exploded = false;
     }
 
@@ -41,11 +43,12 @@ export class Bomb {
      * @param {number} delta_time
      * @param {Map<string, Chunk>} chunks
      * @param {Array<{ key: string, pos: Vec3, block: Block }>} changed_blocks
+     * @param {Set<Bomb>} bombs
      */
-    update(frame, delta_time, chunks, changed_blocks) {
-        if (frame >= this.placed_time + BOMB_FUSE_TIME) {
+    update(frame, delta_time, chunks, changed_blocks, bombs) {
+        if (frame >= this.placed_time + this.fuse_time) {
             this.is_exploded = true;
-            explode_bomb(chunks, this.pos, changed_blocks);
+            explode_bomb(chunks, this.pos, changed_blocks, bombs, frame);
         } else {
             const c_x = check_bomb_chunk_collision(
                 chunks,
@@ -60,7 +63,7 @@ export class Bomb {
                 this.pos.x += this.velocity.x * delta_time;
             }
 
-            this.velocity.x = Math.max(0, this.velocity.x - 0.01);
+            this.velocity.x *= 0.999;
 
             const c_z = check_bomb_chunk_collision(
                 chunks,
@@ -75,7 +78,7 @@ export class Bomb {
                 this.pos.z += this.velocity.z * delta_time;
             }
 
-            this.velocity.z = Math.max(0, this.velocity.z - 0.01);
+            this.velocity.z *= 0.999;
 
             const c_y = check_bomb_chunk_collision(
                 chunks,
@@ -101,8 +104,10 @@ export class Bomb {
  * @param {Map<string, Chunk>} chunks
  * @param {Vec3} bomb_pos
  * @param {Array<{ key: string, pos: Vec3, block: Block }>} changed_blocks
+ * @param {Set<Bomb>} bombs
+ * @param {number} frame
  */
-function explode_bomb(chunks, bomb_pos, changed_blocks) {
+function explode_bomb(chunks, bomb_pos, changed_blocks, bombs, frame) {
     const wx = bomb_pos.x;
     const wy = bomb_pos.y;
     const wz = bomb_pos.z;
@@ -139,11 +144,38 @@ function explode_bomb(chunks, bomb_pos, changed_blocks) {
                     ) {
                         continue;
                     }
+
+                    if (target.map[lx][y][lz].type === 7) {
+                        const b = new Bomb({ x: x, y: y, z: z }, frame, 1 * SERVER_FPS);
+                        bombs.add(b);
+                    }
+
                     target.set_block(0, 0, lx, y, lz);
 
                     changed_blocks.push({ key: c_key, pos: { x: lx, y: y, z: lz }, block: { type: 0, stage: 0 } });
                 }
             }
+        }
+    }
+
+    for (const b of bombs) {
+        const dx = b.pos.x - bomb_pos.x;
+        const dy = b.pos.y - bomb_pos.y;
+        const dz = b.pos.z - bomb_pos.z;
+
+        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (dist === 0) {
+            continue;
+        }
+
+        if (dist <= BOMB_DISTANCE) {
+            const t = dist / BOMB_DISTANCE;
+            const normalized_x = dx / dist;
+            const normalized_y = dy / dist;
+            const normalized_z = dz / dist;
+            b.velocity.x += Math.max(-64, Math.min(64, 128 * normalized_x * (1 - t) * (1 - t)));
+            b.velocity.y += Math.max(-64, Math.min(64, 128 * normalized_y * (1 - t) * (1 - t)));
+            b.velocity.z += Math.max(-64, Math.min(64, 128 * normalized_z * (1 - t) * (1 - t)));
         }
     }
 }

@@ -436,7 +436,7 @@ export class Game {
                     const wx = cx * CHUNK_SIZE_X + target.pos.x;
                     const wz = cz * CHUNK_SIZE_Z + target.pos.z;
 
-                    const b = new Bomb({ x: wx, y: target.pos.y, z: wz }, Game.frame);
+                    const b = new Bomb({ x: wx, y: target.pos.y, z: wz }, Game.frame, 2 * SERVER_FPS);
                     Game.bombs.add(b);
                 } else {
                     const result = break_block(target.chunk_key, target.pos, Game.chunks, 1);
@@ -561,7 +561,7 @@ export class Game {
      */
     static update_bombs(delta_time, changed_blocks) {
         for (const bomb of Game.bombs) {
-            bomb.update(Game.frame, delta_time, Game.chunks, changed_blocks);
+            bomb.update(Game.frame, delta_time, Game.chunks, changed_blocks, Game.bombs);
             if (bomb.is_exploded) {
                 Game.bombs.delete(bomb);
             }
