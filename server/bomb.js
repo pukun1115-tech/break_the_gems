@@ -59,7 +59,9 @@ export class Bomb {
                 }
             );
 
-            if (!c_x) {
+            if (c_x) {
+                this.velocity.x = 0;
+            } else {
                 this.pos.x += this.velocity.x * delta_time;
             }
 
@@ -74,7 +76,9 @@ export class Bomb {
                 }
             );
 
-            if (!c_z) {
+            if (c_z) {
+                this.velocity.z = 0;
+            } else {
                 this.pos.z += this.velocity.z * delta_time;
             }
 
