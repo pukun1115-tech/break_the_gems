@@ -127,7 +127,6 @@ export function draw_players(
     const {
         cube_ibo,
         cube_position_vbo,
-        cube_color_vbo_white,
         cube_stage_vbo_8,
         player_head_texture_coord_vbo,
         player_body_texture_coord_red_vbo,
@@ -144,7 +143,6 @@ export function draw_players(
 
     set_attribute(gl, {
         "position": cube_position_vbo,
-        "color": cube_color_vbo_white,
         "stage": cube_stage_vbo_8
     }, attribute_locations, attribute_strides);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, cube_ibo);

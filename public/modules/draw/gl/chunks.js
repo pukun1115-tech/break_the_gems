@@ -38,7 +38,6 @@ export function draw_chunks(
     for (const c of chunks.values()) {
         set_attribute(gl, {
             "position": c.position_vbo,
-            "color": c.color_vbo,
             "texture_coord": c.texture_coord_vbo,
             "stage": c.stage_vbo
         }, attribute_locations, attribute_strides);

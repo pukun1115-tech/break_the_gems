@@ -44,7 +44,6 @@ export class Chunk {
         this.index_count = null;
         this.ibo = null;
         this.position_vbo = null;
-        this.color_vbo = null;
         this.texture_coord_vbo = null;
         this.stage_vbo = null;
     }
@@ -65,9 +64,6 @@ export class Chunk {
         }
         if (this.position_vbo !== null) {
             gl.deleteBuffer(this.position_vbo);
-        }
-        if (this.color_vbo !== null) {
-            gl.deleteBuffer(this.color_vbo);
         }
         if (this.texture_coord_vbo !== null) {
             gl.deleteBuffer(this.texture_coord_vbo);
@@ -255,12 +251,10 @@ export class Chunk {
         }
 
         this.position_vbo = create_vbo(gl, pos);
-        this.color_vbo = create_vbo(gl, col);
         this.texture_coord_vbo = create_vbo(gl, tex_coord);
         this.stage_vbo = create_vbo(gl, st);
         if (
             this.position_vbo === null ||
-            this.color_vbo === null ||
             this.texture_coord_vbo === null ||
             this.stage_vbo === null
         ) {

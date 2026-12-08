@@ -34,7 +34,6 @@ export function draw_bombs(
     const {
         cube_ibo,
         cube_position_vbo,
-        cube_color_vbo_white,
         cube_stage_vbo_4,
         cube_stage_vbo_8,
         bomb_texture_coord_vbo
@@ -46,7 +45,6 @@ export function draw_bombs(
 
     set_attribute(gl, {
         "position": cube_position_vbo,
-        "color": cube_color_vbo_white,
         "texture_coord": bomb_texture_coord_vbo
     }, attribute_locations, attribute_strides);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, cube_ibo);
