@@ -70,12 +70,12 @@ export const GRAVITY = 20;
 export const PLAYER_MOVE_SPEED = 3;
 export const PLAYER_JUMP_HEIGHT = 1.1;
 
-export const BREAK_COOLDOWN = (0.5 / 8) * SERVER_FPS;
+export const BREAK_COOLDOWN = (0.4 / 8) * SERVER_FPS;
 export const BREAK_GEM_COOLDOWN = (8 / 8) * SERVER_FPS;
 export const PLACE_COOLDOWN = 0.25 * SERVER_FPS;
 export const ATTACK_COOLDOWN = 0.1 * SERVER_FPS;
 export const SUPER_BREAK_COOLDOWN = 5 * SERVER_FPS;
-export const RESPAWN_COOLDOWN = 10 * SERVER_FPS;
-export const BOMB_COOLDOWN = 1 * SERVER_FPS;
+export const RESPAWN_COOLDOWN = 8 * SERVER_FPS;
+export const BOMB_COOLDOWN = 10 * SERVER_FPS;
 
-export const BOMB_DISTANCE = 1.5;
+export const BOMB_DISTANCE = 4;
