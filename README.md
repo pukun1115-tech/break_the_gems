@@ -2,11 +2,11 @@
 
 online 3D game
 
-## play↓
+## play now↓
 
 [break the gems](https://break-the-gems.onrender.com)
 
-### control
+### controls
 
 * **WASD** : Move
 * **Space** : Jump
