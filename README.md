@@ -9,6 +9,7 @@ online 3D game
 ### control
 
 * **WASD** : Move
+* **Space** : Jump
 * **C** : Crouch
 * **Q** : Special**☆**
 * **E** : Plant bomb
