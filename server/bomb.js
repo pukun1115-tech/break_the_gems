@@ -11,7 +11,7 @@ import {
 import { get_chunk_key, parse_chunk_key } from "./chunk.js";
 import { check_bomb_chunk_collision } from "./collision.js";
 
-/** @import { Vec3, Block } from "./types.js" */
+/** @import { ID, Player, Vec3, Block } from "./types.js" */
 /** @import { Chunk } from "./chunk.js" */
 
 let bomb_id = 0;
@@ -44,11 +44,12 @@ export class Bomb {
      * @param {Map<string, Chunk>} chunks
      * @param {Array<{ key: string, pos: Vec3, block: Block }>} changed_blocks
      * @param {Set<Bomb>} bombs
+     * @param {Map<ID, Player>} players
      */
-    update(frame, delta_time, chunks, changed_blocks, bombs) {
+    update(frame, delta_time, chunks, changed_blocks, bombs, players) {
         if (frame >= this.placed_time + this.fuse_time) {
             this.is_exploded = true;
-            explode_bomb(chunks, this.pos, changed_blocks, bombs, frame);
+            explode_bomb(chunks, this.pos, changed_blocks, bombs, frame, players);
         } else {
             const c_x = check_bomb_chunk_collision(
                 chunks,
@@ -110,8 +111,9 @@ export class Bomb {
  * @param {Array<{ key: string, pos: Vec3, block: Block }>} changed_blocks
  * @param {Set<Bomb>} bombs
  * @param {number} frame
+ * @param {Map<ID, Player>} players
  */
-function explode_bomb(chunks, bomb_pos, changed_blocks, bombs, frame) {
+function explode_bomb(chunks, bomb_pos, changed_blocks, bombs, frame, players) {
     const wx = bomb_pos.x;
     const wy = bomb_pos.y;
     const wz = bomb_pos.z;

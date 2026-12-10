@@ -561,7 +561,7 @@ export class Game {
      */
     static update_bombs(delta_time, changed_blocks) {
         for (const bomb of Game.bombs) {
-            bomb.update(Game.frame, delta_time, Game.chunks, changed_blocks, Game.bombs);
+            bomb.update(Game.frame, delta_time, Game.chunks, changed_blocks, Game.bombs, Game.players);
             if (bomb.is_exploded) {
                 Game.bombs.delete(bomb);
             }
