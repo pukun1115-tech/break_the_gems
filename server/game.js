@@ -127,8 +127,8 @@ export class Game {
      */
     static set_initial_player_input(id) {
         Game.player_inputs.set(id, {
-            key_inputs: {},
-            mouse_inputs: {
+            key: {},
+            mouse: {
                 left_click: false,
                 right_click: false
             }
@@ -253,19 +253,19 @@ export class Game {
             let next_x = player.pos.x;
             let next_z = player.pos.z;
 
-            if (input.key_inputs["KeyW"] === 1) {
+            if (input.key["KeyW"] === 1) {
                 next_x += PLAYER_MOVE_SPEED * delta_time * siny / n;
                 next_z += PLAYER_MOVE_SPEED * delta_time * cosy / n;
             }
-            if (input.key_inputs["KeyS"] === 1) {
+            if (input.key["KeyS"] === 1) {
                 next_x += -PLAYER_MOVE_SPEED * delta_time * siny / n;
                 next_z += -PLAYER_MOVE_SPEED * delta_time * cosy / n;
             }
-            if (input.key_inputs["KeyA"] === 1) {
+            if (input.key["KeyA"] === 1) {
                 next_x += PLAYER_MOVE_SPEED * delta_time * cosy / n;
                 next_z += -PLAYER_MOVE_SPEED * delta_time * siny / n;
             }
-            if (input.key_inputs["KeyD"] === 1) {
+            if (input.key["KeyD"] === 1) {
                 next_x += -PLAYER_MOVE_SPEED * delta_time * cosy / n;
                 next_z += PLAYER_MOVE_SPEED * delta_time * siny / n;
             }
@@ -319,7 +319,7 @@ export class Game {
      * @param {number} delta_time
      */
     static update_player_pos_y(player, input, state, delta_time) {
-        if (player.crouch && input.key_inputs["KeyC"] !== 1) {
+        if (player.crouch && input.key["KeyC"] !== 1) {
             if (
                 check_player_chunk_collision(
                     Game.chunks,
@@ -330,7 +330,7 @@ export class Game {
                 player.crouch = false;
             }
         } else {
-            player.crouch = (input.key_inputs["KeyC"] === 1);
+            player.crouch = (input.key["KeyC"] === 1);
         }
 
         state.velocity_y -= GRAVITY * delta_time;
@@ -338,7 +338,7 @@ export class Game {
         if (is_on_ground(Game.chunks, player.pos, player.crouch)) {
             state.velocity_y = 0;
 
-            if (input.key_inputs["Space"] === 1) {
+            if (input.key["Space"] === 1) {
                 state.velocity_y = Math.sqrt(2 * GRAVITY * PLAYER_JUMP_HEIGHT);
             }
         }
@@ -379,13 +379,13 @@ export class Game {
      */
     static update_player_animation(player, input) {
         player.animation.walking = (
-            input.key_inputs["KeyW"] === 1 ||
-            input.key_inputs["KeyA"] === 1 ||
-            input.key_inputs["KeyS"] === 1 ||
-            input.key_inputs["KeyD"] === 1
+            input.key["KeyW"] === 1 ||
+            input.key["KeyA"] === 1 ||
+            input.key["KeyS"] === 1 ||
+            input.key["KeyD"] === 1
         );
 
-        player.animation.hit = input.mouse_inputs.left_click;
+        player.animation.hit = input.mouse.left_click;
     }
 
     /**
@@ -700,10 +700,10 @@ export class Game {
 
             //mouse input
             if (!Game.is_match_finished) {
-                if (input.mouse_inputs.left_click) {
+                if (input.mouse.left_click) {
                     Game.update_player_mouse_click_left(player, state, changed_blocks);
                 }
-                if (input.mouse_inputs.right_click) {
+                if (input.mouse.right_click) {
                     Game.update_player_mouse_click_right(player, state, changed_blocks);
                 }
             }
@@ -713,7 +713,7 @@ export class Game {
             }
 
             //KeyQ
-            if (input.key_inputs["KeyQ"] === 1) {
+            if (input.key["KeyQ"] === 1) {
                 if (state.super_break_time + SUPER_BREAK_COOLDOWN <= Game.frame) {
                     state.super_break_time = Game.frame;
                     const t = structuredClone({ pos: player.pos, rot: player.rot });
@@ -723,7 +723,7 @@ export class Game {
             }
 
             //KeyE
-            if (input.key_inputs["KeyE"] === 1) {
+            if (input.key["KeyE"] === 1) {
                 if (state.bomb_time + BOMB_COOLDOWN <= Game.frame) {
                     const result = place_block(Game.chunks, Game.players, player, 7);
                     if (result !== null) {
@@ -839,9 +839,9 @@ export class Game {
         if (message.type === "input") {
             if (
                 !Object.hasOwn(message, "input") ||
-                !Object.hasOwn(message.input, "mouse_inputs") ||
-                !Object.hasOwn(message.input.mouse_inputs, "left_click") ||
-                !Object.hasOwn(message.input.mouse_inputs, "right_click")
+                !Object.hasOwn(message.input, "mouse") ||
+                !Object.hasOwn(message.input.mouse, "left_click") ||
+                !Object.hasOwn(message.input.mouse, "right_click")
             ) {
                 console.log("invalid message");
                 console.log("message: ", message);

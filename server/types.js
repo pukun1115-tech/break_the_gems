@@ -27,8 +27,8 @@
 
 /**
  * @typedef {Object} PlayerInput
- * @property {Record<string, 0 | 1>} key_inputs
- * @property {{ left_click: boolean, right_click: boolean }} mouse_inputs
+ * @property {Record<string, 0 | 1>} key
+ * @property {{ left_click: boolean, right_click: boolean }} mouse
  */
 
 /**

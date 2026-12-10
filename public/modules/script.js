@@ -330,7 +330,7 @@ function send_input() {
         socket.send(JSON.stringify({
             type: "input",
             input: {
-                key_inputs: {
+                key: {
                     "KeyW": Number(Boolean(key_inputs["KeyW"])),
                     "KeyA": Number(Boolean(key_inputs["KeyA"])),
                     "KeyS": Number(Boolean(key_inputs["KeyS"])),
@@ -340,7 +340,7 @@ function send_input() {
                     "KeyE": Number(Boolean(key_inputs["KeyE"])),
                     "Space": Number(Boolean(key_inputs["Space"]))
                 },
-                mouse_inputs: {
+                mouse: {
                     left_click: mouse_inputs.left_click,
                     right_click: mouse_inputs.right_click
                 }
