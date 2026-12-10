@@ -1,6 +1,6 @@
 //@ts-check
 
-import { Chunk, create_initial_chunks, parse_chunk_key } from "./chunk.js";
+import { Chunk, create_initial_chunks, get_chunk_key, parse_chunk_key } from "./chunk.js";
 import { Bomb } from "./bomb.js";
 import { send_text_frame } from "./connection/socket.js";
 import {
@@ -30,6 +30,7 @@ import {
     BOMB_COOLDOWN,
     CHUNK_SIZE_X,
     CHUNK_SIZE_Z,
+    BOMB_DISTANCE
 } from "./config.js";
 import { check_player_chunk_collision, is_on_ground } from "./collision.js";
 import { deg2rad } from "./rotation.js";
@@ -564,6 +565,58 @@ export class Game {
             bomb.update(Game.frame, delta_time, Game.chunks, changed_blocks, Game.bombs, Game.players);
             if (bomb.is_exploded) {
                 Game.bombs.delete(bomb);
+            }
+        }
+    }
+
+    /**
+     * @param {Vec3} pos
+     */
+    static explode_bomb(pos) {
+        const wx = pos.x;
+        const wy = pos.y;
+        const wz = pos.z;
+
+        for (let x = Math.floor(wx - BOMB_DISTANCE); x <= Math.ceil(wx + BOMB_DISTANCE); x++) {
+            const dx = x - wx;
+            for (let y = Math.max(0, Math.floor(wy - BOMB_DISTANCE)); y <= Math.min(CHUNK_SIZE_Y - 1, Math.ceil(wy + BOMB_DISTANCE)); y++) {
+                const dy = y - wy;
+                for (let z = Math.floor(wz - BOMB_DISTANCE); z <= Math.ceil(wz + BOMB_DISTANCE); z++) {
+                    const dz = z - wz;
+
+                    const dist = dx * dx + dy * dy + dz * dz;
+
+                    if (dist <= BOMB_DISTANCE * BOMB_DISTANCE) {
+                        const cx = Math.floor(x / CHUNK_SIZE_X);
+                        const cz = Math.floor(z / CHUNK_SIZE_Z);
+                        const c_key = get_chunk_key(cx, cz);
+
+                        const target = Game.chunks.get(c_key);
+                        if (target === undefined) {
+                            continue;
+                        }
+
+                        const lx = x - target.x;
+                        const lz = z - target.z;
+                        if (
+                            target.map[lx][y][lz].type === 0 ||
+                            target.map[lx][y][lz].type === 1 ||
+                            target.map[lx][y][lz].type === 3 ||
+                            target.map[lx][y][lz].type === 5
+                        ) {
+                            continue;
+                        }
+
+                        if (target.map[lx][y][lz].type === 7) {
+                            const b = new Bomb({ x: x, y: y, z: z }, Game.frame, (Math.random() + 1) * 0.5 * SERVER_FPS);
+                            Game.bombs.add(b);
+                        }
+
+                        target.set_block(0, 0, lx, y, lz);
+
+                        changed_blocks.push({ key: c_key, pos: { x: lx, y: y, z: lz }, block: { type: 0, stage: 0 } });
+                    }
+                }
             }
         }
     }
