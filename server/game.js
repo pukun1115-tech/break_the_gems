@@ -247,9 +247,10 @@ export class Game {
     /**
      * @param {Player} player
      * @param {PlayerInput} input
+     * @param {PlayerState} state
      * @param {number} delta_time
      */
-    static update_player_pos_xz(player, input, delta_time) {
+    static update_player_pos_xz(player, input, state, delta_time) {
         const cosy = Math.cos(deg2rad(player.rot.y));
         const siny = Math.sin(deg2rad(player.rot.y));
 
@@ -391,16 +392,12 @@ export class Game {
     }
 
     /**
+     * @param {WebSocket} socket
      * @param {Player} player
      * @param {PlayerState} state
      * @param {Array<{ key: string, pos: Vec3, block: Block }>} changed_blocks
      */
-    static update_player_mouse_click_left(player, state, changed_blocks) {
-        const socket = Game.sockets_by_id.get(player.id);
-        if (socket === undefined) {
-            return;
-        }
-
+    static update_player_mouse_click_left(socket, player, state, changed_blocks) {
         const can_break = (state.break_time + BREAK_COOLDOWN <= Game.frame);
         const can_break_gem = (state.break_gem_time + BREAK_GEM_COOLDOWN <= Game.frame);
         const can_attack = (state.attack_time + ATTACK_COOLDOWN <= Game.frame);
@@ -418,16 +415,17 @@ export class Game {
 
             Game.add_player_hp(target.id, -20);
             send_text_frame(socket, JSON.stringify({ type: "attack" }));
-        } else if (target.type === "break_block") {
-            if (target.block.type === 0) {
+            return;
+        }
+        
+        if ((can_break || can_break_gem) && target.type === "break_block") {
+            const b_t = target.block.type;
+            if (b_t === 0) {
                 return;
             }
 
-            if (
-                can_break &&
-                (target.block.type !== 3 && target.block.type !== 5)
-            ) {
-                if (target.block.type === 7) {
+            if (can_break && b_t !== 3 && b_t !== 5) {
+                if (b_t === 7) {
                     //add bomb
                     const result = break_block(target.chunk_key, target.pos, Game.chunks, 8);
                     if (result !== null) {
@@ -450,10 +448,8 @@ export class Game {
                 }
             } else if (
                 can_break_gem &&
-                (
-                    (player.team === "red" && target.block.type === 5) ||
-                    (player.team === "blue" && target.block.type === 3)
-                )
+                (player.team === "red" && b_t === 5) ||
+                (player.team === "blue" && b_t === 3)
             ) {
                 const result = break_block(target.chunk_key, target.pos, Game.chunks, 1);
                 if (result !== null) {
@@ -510,7 +506,9 @@ export class Game {
                 }
 
                 if (
-                    (target.block.type === 1 || target.block.type === 3 || target.block.type === 5)
+                    target.block.type === 1 ||
+                    target.block.type === 3 ||
+                    target.block.type === 5
                 ) {
                     Game.super_break.delete(s);
                     break;
@@ -525,19 +523,17 @@ export class Game {
     }
 
     static update_the_dead() {
-        for (const id of Game.time_of_death.keys()) {
+        for (const [id, time] of Game.time_of_death) {
             const player = Game.players.get(id);
             const socket = Game.sockets_by_id.get(id);
-            const time_of_death = Game.time_of_death.get(id);
             if (
                 player === undefined ||
-                socket === undefined ||
-                time_of_death === undefined
+                socket === undefined
             ) {
                 continue;
             }
 
-            if (time_of_death + RESPAWN_COOLDOWN <= Game.frame) {
+            if (time + RESPAWN_COOLDOWN <= Game.frame) {
                 Game.set_initial_player(id, player.team);
                 Game.time_of_death.delete(id);
 
@@ -548,10 +544,10 @@ export class Game {
                 send_text_frame(socket, JSON.stringify({
                     type: "respawn"
                 }));
-            } else if ((Game.frame - time_of_death) % SERVER_FPS === 0) {
+            } else if ((Game.frame - time) % SERVER_FPS === 0) {
                 send_text_frame(socket, JSON.stringify({
                     type: "up_rt",
-                    t: (RESPAWN_COOLDOWN - (Game.frame - time_of_death)) / SERVER_FPS
+                    t: (RESPAWN_COOLDOWN - (Game.frame - time)) / SERVER_FPS
                 }));
             }
         }
@@ -776,7 +772,7 @@ export class Game {
         /** @type {Array<{ key: string, pos: Vec3, block: Block }>} */
         const changed_blocks = [];
         Game.tick();
-        for (const id of Game.ids_by_socket.values()) {
+        for (const [socket, id] of Game.ids_by_socket) {
             const player = Game.players.get(id);
             const input = Game.player_inputs.get(id);
             const state = Game.players_states.get(id);
@@ -788,10 +784,10 @@ export class Game {
                 continue;
             }
 
-            //WASD
+            //horizontal
             Game.update_player_pos_xz(player, input, state, delta_time);
 
-            //velocity_y
+            //vertical
             Game.update_player_pos_y(player, input, state, delta_time);
 
             //animation
@@ -800,7 +796,7 @@ export class Game {
             //mouse input
             if (!Game.is_match_finished) {
                 if (input.mouse.left_click) {
-                    Game.update_player_mouse_click_left(player, state, changed_blocks);
+                    Game.update_player_mouse_click_left(socket, player, state, changed_blocks);
                 }
                 if (input.mouse.right_click) {
                     Game.update_player_mouse_click_right(player, state, changed_blocks);
