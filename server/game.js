@@ -582,7 +582,10 @@ export class Game {
 
         for (let x = Math.floor(wx - BOMB_DISTANCE); x <= Math.ceil(wx + BOMB_DISTANCE); x++) {
             const dx = x - wx;
-            for (let y = Math.max(0, Math.floor(wy - BOMB_DISTANCE)); y <= Math.min(CHUNK_SIZE_Y - 1, Math.ceil(wy + BOMB_DISTANCE)); y++) {
+            for (let y = Math.floor(wy - BOMB_DISTANCE); y <= Math.ceil(wy + BOMB_DISTANCE); y++) {
+                if (y < 0 || y >= CHUNK_SIZE_Y) {
+                    continue;
+                }
                 const dy = y - wy;
                 for (let z = Math.floor(wz - BOMB_DISTANCE); z <= Math.ceil(wz + BOMB_DISTANCE); z++) {
                     const dz = z - wz;
