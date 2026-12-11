@@ -498,7 +498,7 @@ export class Game {
      * @param {Array<{ key: string, pos: Vec3, block: Block }>} changed_blocks
      */
     static update_super_break(changed_blocks) {
-        const n = 4;
+        const n = 2;
         for (const s of Game.super_break) {
             for (let i = 0; i < n; i++) {
                 const target = find_target(Game.chunks, s, null, null, 16, 0);
@@ -649,16 +649,22 @@ export class Game {
             }
         }
 
-        for (const player of Game.players.values()) {
-            const dx = player.pos.x - pos.x;
-            const dy = player.pos.y - pos.y;
-            const dz = player.pos.z - pos.z;
+        for (const [id, p] of Game.players) {
+            const dx = p.pos.x - pos.x;
+            const dy = p.pos.y - pos.y;
+            const dz = p.pos.z - pos.z;
 
             const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            if (dist === 0) {
-                continue;
+            if (Math.abs(dist) <= BOMB_DISTANCE) {
+                if (dist === 0) {
+                    Game.add_player_hp(id, -100);
+                    continue;
+                }
+
+                const t = dist / BOMB_DISTANCE;
+                const damage = 100 * (1 - t)
+                Game.add_player_hp(id, -damage);
             }
-            //
         }
     }
 
