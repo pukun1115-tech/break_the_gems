@@ -76,6 +76,6 @@ export const PLACE_COOLDOWN = 0.25 * SERVER_FPS;
 export const ATTACK_COOLDOWN = 0.1 * SERVER_FPS;
 export const SUPER_BREAK_COOLDOWN = 5 * SERVER_FPS;
 export const RESPAWN_COOLDOWN = 8 * SERVER_FPS;
-export const BOMB_COOLDOWN = 10 * SERVER_FPS;
+export const BOMB_COOLDOWN = 1 * SERVER_FPS;
 
 export const BOMB_DISTANCE = 4;
