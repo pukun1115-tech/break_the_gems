@@ -1,3 +1,5 @@
+//@ts-check
+
 /**
  * @typedef {import("node:net").Socket} WebSocket
  */
@@ -37,6 +39,7 @@
  * @property {number} break_gem_time
  * @property {number} place_time
  * @property {number} attack_time
+ * @property {Vec3} velocity
  * @property {number} velocity_y
  * @property {number} super_break_time
  * @property {number} died_time

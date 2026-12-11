@@ -150,6 +150,7 @@ export class Game {
             place_time: Game.frame - PLACE_COOLDOWN,
             attack_time: Game.frame - ATTACK_COOLDOWN,
             velocity_y: 0,
+            velocity: { x: 0, y: 0, z: 0 },
             super_break_time: Game.frame - SUPER_BREAK_COOLDOWN,
             died_time: Game.frame - RESPAWN_COOLDOWN,
             bomb_time: Game.frame - BOMB_COOLDOWN
