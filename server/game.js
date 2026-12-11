@@ -648,7 +648,15 @@ export class Game {
             }
         }
 
-        for (const p of Game.players.values()) {
+        for (const player of Game.players.values()) {
+            const dx = player.pos.x - pos.x;
+            const dy = player.pos.y - pos.y;
+            const dz = player.pos.z - pos.z;
+
+            const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (dist === 0) {
+                continue;
+            }
             //
         }
     }
