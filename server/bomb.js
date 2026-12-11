@@ -62,7 +62,7 @@ export class Bomb {
                 this.pos.x += this.velocity.x * delta_time;
             }
 
-            this.velocity.x *= 0.999;
+            this.velocity.x *= 0.995;
 
             const c_z = check_bomb_chunk_collision(
                 chunks,
@@ -79,7 +79,7 @@ export class Bomb {
                 this.pos.z += this.velocity.z * delta_time;
             }
 
-            this.velocity.z *= 0.999;
+            this.velocity.z *= 0.995;
 
             const c_y = check_bomb_chunk_collision(
                 chunks,
