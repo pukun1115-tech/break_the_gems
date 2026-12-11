@@ -149,7 +149,6 @@ export class Game {
             break_gem_time: Game.frame - BREAK_GEM_COOLDOWN,
             place_time: Game.frame - PLACE_COOLDOWN,
             attack_time: Game.frame - ATTACK_COOLDOWN,
-            velocity_y: 0,
             velocity: { x: 0, y: 0, z: 0 },
             super_break_time: Game.frame - SUPER_BREAK_COOLDOWN,
             died_time: Game.frame - RESPAWN_COOLDOWN,
@@ -336,18 +335,18 @@ export class Game {
             player.crouch = (input.key["KeyC"] === 1);
         }
 
-        state.velocity_y -= GRAVITY * delta_time;
+        state.velocity.y -= GRAVITY * delta_time;
 
         if (is_on_ground(Game.chunks, player.pos, player.crouch)) {
-            state.velocity_y = 0;
+            state.velocity.y = 0;
 
             if (input.key["Space"] === 1) {
-                state.velocity_y = Math.sqrt(2 * GRAVITY * PLAYER_JUMP_HEIGHT);
+                state.velocity.y = Math.sqrt(2 * GRAVITY * PLAYER_JUMP_HEIGHT);
             }
         }
 
-        let sign = Math.sign(state.velocity_y * delta_time);
-        let remaining = state.velocity_y * delta_time;
+        let remaining = state.velocity.y * delta_time;
+        const sign = Math.sign(remaining);
         while (sign * remaining > 0) {
             const step = sign * Math.min(Math.abs(remaining), 0.1);
             remaining -= step;
@@ -370,7 +369,7 @@ export class Game {
                 } else if (sign < 0) {
                     player.pos.y = collision_y.max_y + COLLISION_EPSILON;
                 }
-                state.velocity_y = 0;
+                state.velocity.y = 0;
                 break;
             }
         }
