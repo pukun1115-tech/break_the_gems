@@ -561,18 +561,20 @@ export class Game {
      * @param {Array<{ key: string, pos: Vec3, block: Block }>} changed_blocks
      */
     static update_bombs(delta_time, changed_blocks) {
-        for (const bomb of Game.bombs) {
-            bomb.update(Game.frame, delta_time, Game.chunks, changed_blocks, Game.bombs, Game.players);
-            if (bomb.is_exploded) {
-                Game.bombs.delete(bomb);
+        for (const b of Game.bombs) {
+            b.update(Game.frame, delta_time, Game.chunks);
+            if (b.is_exploding) {
+                Game.explode_bomb(b.pos, changed_blocks);
+                Game.bombs.delete(b);
             }
         }
     }
 
     /**
      * @param {Vec3} pos
+     * @param {Array<{ key: string, pos: Vec3, block: Block }>} changed_blocks
      */
-    static explode_bomb(pos) {
+    static explode_bomb(pos, changed_blocks) {
         const wx = pos.x;
         const wy = pos.y;
         const wz = pos.z;
