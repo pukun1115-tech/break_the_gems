@@ -110,9 +110,10 @@ export class Game {
     /**
      * @param {ID} id
      * @param {"red" | "blue"} team
+     * @returns {Player}
      */
     static set_initial_player(id, team) {
-        Game.players.set(id, {
+        const p = {
             id: id,
             hp: 100,
             team: team,
@@ -121,7 +122,9 @@ export class Game {
             pos: (team === "red" ? { x: 1.5, y: 16, z: 1.5 } : { x: 30.5, y: 16, z: 30.5 }),
             rot: (team === "red" ? { x: 0, y: 45, z: 0 } : { x: 0, y: -135, z: 0 }),
             animation: { walking: false, hit: false }
-        });
+        };
+        Game.players.set(id, p);
+        return p;
     }
 
     /**
@@ -165,7 +168,7 @@ export class Game {
         const team = (c.red === c.blue ? (Math.random() > 0.5 ? "red" : "blue") : (c.red > c.blue ? "blue" : "red"));
         Game.player_count[team]++;
 
-        Game.set_initial_player(id, team);
+        const player = Game.set_initial_player(id, team);
         Game.set_initial_player_input(id);
         Game.set_initial_player_state(id);
 
@@ -184,7 +187,7 @@ export class Game {
 
         send_text_frame(socket, JSON.stringify({
             type: "set_rot",
-            r: Game.players.get(id)?.rot ?? { x: 0, y: 0, z: 0 }
+            r: player.rot
         }));
 
         Game.broadcast(JSON.stringify({ type: "player_joined", id: id }));
