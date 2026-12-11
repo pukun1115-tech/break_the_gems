@@ -29,6 +29,7 @@ import {
     RESPAWN_COOLDOWN,
     BOMB_COOLDOWN,
     CHUNK_SIZE_X,
+    CHUNK_SIZE_Y,
     CHUNK_SIZE_Z,
     BOMB_DISTANCE
 } from "./config.js";
