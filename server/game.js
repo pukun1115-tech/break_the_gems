@@ -619,6 +619,32 @@ export class Game {
                 }
             }
         }
+
+        for (const b of Game.bombs) {
+            const dx = b.pos.x - pos.x;
+            const dy = b.pos.y - pos.y;
+            const dz = b.pos.z - pos.z;
+
+            const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (dist === 0) {
+                continue;
+            }
+
+            if (Math.abs(dist) <= BOMB_DISTANCE) {
+                const t = dist / BOMB_DISTANCE;
+                const normalized_x = dx / dist;
+                const normalized_y = dy / dist;
+                const normalized_z = dz / dist;
+                const power = 64 * (1 - t);
+                b.velocity.x += normalized_x * power;
+                b.velocity.y += normalized_y * power;
+                b.velocity.z += normalized_z * power;
+            }
+        }
+
+        for (const p of Game.players.values()) {
+            //
+        }
     }
 
     static get_winner() {
