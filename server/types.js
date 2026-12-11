@@ -40,7 +40,6 @@
  * @property {number} place_time
  * @property {number} attack_time
  * @property {Vec3} velocity
- * @property {number} velocity_y
  * @property {number} super_break_time
  * @property {number} died_time
  * @property {number} bomb_time
