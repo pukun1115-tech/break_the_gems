@@ -572,9 +572,9 @@ export class Game {
      * @param {Array<{ key: string, pos: Vec3, block: Block }>} changed_blocks
      */
     static explode_bomb(pos, changed_blocks) {
-        const wx = pos.x;
-        const wy = pos.y;
-        const wz = pos.z;
+        const wx = pos.x + 0.5;
+        const wy = pos.y + 0.5;
+        const wz = pos.z + 0.5;
 
         for (let x = Math.floor(wx - BOMB_DISTANCE); x <= Math.ceil(wx + BOMB_DISTANCE); x++) {
             const dx = x - wx;
@@ -657,7 +657,7 @@ export class Game {
                 }
 
                 const t = dist / BOMB_DISTANCE;
-                const damage = Math.floor(100 * (1 - t));
+                const damage = Math.floor(150 * (1 - t));
                 Game.add_player_hp(id, -damage);
             }
         }
