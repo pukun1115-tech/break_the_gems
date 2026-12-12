@@ -417,7 +417,7 @@ export class Game {
             send_text_frame(socket, JSON.stringify({ type: "attack" }));
             return;
         }
-        
+
         if ((can_break || can_break_gem) && target.type === "break_block") {
             const b_t = target.block.type;
             if (b_t === 0) {
@@ -657,7 +657,7 @@ export class Game {
                 }
 
                 const t = dist / BOMB_DISTANCE;
-                const damage = 100 * (1 - t)
+                const damage = Math.floor(100 * (1 - t));
                 Game.add_player_hp(id, -damage);
             }
         }
